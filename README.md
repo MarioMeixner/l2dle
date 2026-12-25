@@ -1,6 +1,6 @@
 # L2dle
 
-A daily puzzle. Guess the second transfer class from Lineage 2 Interlude (31 classes, no Kamael).
+A puzzle game. Guess the second transfer class from Lineage 2 Interlude (31 classes, no Kamael), or an item (657 weapons, armor parts and jewels, from No grade to S grade).
 
 ## Commands
 
@@ -75,6 +75,10 @@ Folder: `public/images/classes/`. Use a square image with a transparent backgrou
 - `bounty-hunter.webp`
 - `warsmith.webp`
 
+### Item icons (584 files, included)
+
+Folder: `public/images/items/`. The icons are 32 × 32 px PNG files from L2Hub. Some items share an icon.
+
 ## Logo position on the victory card
 
 The file `src/config/victoryCard.ts` has one entry for each character image:
@@ -92,8 +96,10 @@ The current values fit the placeholders. When you add the real images:
 ## Data
 
 - The class data is in `src/data/classes.ts`. The source is the [L2Hub Interlude database](https://l2hub.info/il/classes).
+- The item data is in `src/data/items.ts`. The source is the [L2Hub item database](https://l2hub.info/il/items). A comment in the file lists the items that are not in the game.
+- Some items have the same attributes, for example Katana and Shamshir. Each of them wins.
 - Lines with `TODO: verify` have a weapon value that the source does not confirm.
 - A test makes sure that no two classes have the same attribute combination.
-- Do not change `FIRST_DAY` or the shuffle in `src/game/daily.ts` after the release. A change gives different daily answers.
+- There is no daily limit. The order of the puzzles is fixed in `src/game/puzzle.ts`. No class or item repeats before the player gets all of them.
 
 Fan-made project, not affiliated with NCSoft.

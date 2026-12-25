@@ -2,12 +2,14 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../src/App'
+import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
 import { getClass } from '../src/data/classes'
-import { dailySlug, utcDay } from '../src/game/daily'
-import { loadDaily, loadPractice, loadStats } from '../src/game/storage'
+import { getEntry } from '../src/game/catalog'
+import { puzzleSlug } from '../src/game/puzzle'
+import { loadGame, loadPractice, loadStats } from '../src/game/storage'
 
 const NOON = Date.UTC(2027, 0, 10, 12)
-const answer = getClass(dailySlug(utcDay(NOON)))
+const answer = getClass(puzzleSlug(CLASS_GAME.slugs, 1))
 const wrong = getClass(answer.slug === 'gladiator' ? 'tyrant' : 'gladiator')
 
 beforeEach(() => {
@@ -23,7 +25,7 @@ const setup = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
 const input = () => screen.getByRole('combobox')
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
 
-test('daily: keyboard guess, win, streak and reload', async () => {
+test('main game: keyboard guess, win, streak and reload', async () => {
   const user = setup()
   const view = render(<App />)
 
@@ -35,11 +37,11 @@ test('daily: keyboard guess, win, streak and reload', async () => {
 
   view.unmount()
   render(<App />)
-  expect(loadDaily(utcDay(NOON))).toEqual([wrong.slug])
+  expect(loadGame(CLASS_GAME).guesses).toEqual([wrong.slug])
   expect(screen.getByRole('region', { name: 'Tvoje tipy' })).toBeTruthy()
 
   await user.type(input(), `${answer.name}{Enter}`)
-  expect(loadStats()).toMatchObject({ solved: 1, streak: 1, totalGuesses: 2 })
+  expect(loadStats(CLASS_GAME)).toMatchObject({ solved: 1, streak: 1, totalGuesses: 2 })
   await wait(3000)
   expect(screen.getByRole('heading', { name: answer.name })).toBeTruthy()
   expect(screen.getByText('uhádnuté na 2. pokus')).toBeTruthy()
@@ -52,7 +54,7 @@ test('daily: keyboard guess, win, streak and reload', async () => {
   cleanup()
   render(<App />)
   expect(screen.getByText('uhádnuté na 2. pokus')).toBeTruthy()
-  expect(loadStats().solved).toBe(1)
+  expect(loadStats(CLASS_GAME).solved).toBe(1)
 })
 
 test('arrow keys select an option and Escape closes the list', async () => {
@@ -65,26 +67,46 @@ test('arrow keys select an option and Escape closes the list', async () => {
   expect(screen.queryByRole('listbox')).toBeNull()
 })
 
-test('practice win does not change the stats or the daily game', async () => {
+test('practice win does not change the stats or the main game', async () => {
   const user = setup()
   render(<App />)
   await user.click(screen.getByRole('button', { name: 'Tréning' }))
-  const target = getClass(loadPractice()!.answer)
+  const target = getClass(loadPractice(CLASS_GAME)!.answer)
   await user.type(input(), `${target.name}{Enter}`)
   await wait(3000)
   expect(screen.getByText('uhádnuté na 1. pokus')).toBeTruthy()
-  expect(loadStats().solved).toBe(0)
-  expect(loadDaily(utcDay(NOON))).toEqual([])
+  expect(loadStats(CLASS_GAME).solved).toBe(0)
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 1, guesses: [] })
   await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu classu' }))
-  expect(loadPractice()!.answer).not.toBe(target.slug)
+  expect(loadPractice(CLASS_GAME)!.answer).not.toBe(target.slug)
   expect(input()).toBeTruthy()
 })
 
-test('a new UTC day starts a new game while the page is open', async () => {
-  vi.setSystemTime(Date.UTC(2027, 0, 10, 23, 59, 55))
+test('the next puzzle starts at once, without a daily limit', async () => {
   const user = setup()
   render(<App />)
-  await user.type(input(), `${wrong.name}{Enter}`)
-  await wait(8000)
-  expect(screen.queryByRole('region', { name: 'Tvoje tipy' })).toBeNull()
+  for (const puzzle of [1, 2, 3]) {
+    expect(screen.getByText(`Hádanka #${puzzle}`)).toBeTruthy()
+    await user.type(input(), `${getClass(puzzleSlug(CLASS_GAME.slugs, puzzle)).name}{Enter}`)
+    await wait(3000)
+    await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu classu' }))
+  }
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 4, guesses: [] })
+  expect(loadStats(CLASS_GAME)).toMatchObject({ solved: 3, streak: 1, totalGuesses: 3 })
+})
+
+test('items: a guess, a win and separate stats', async () => {
+  const user = setup()
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Itemy' }))
+  const target = getEntry(ITEM_GAME, puzzleSlug(ITEM_GAME.slugs, 1))
+  const other = ITEM_GAME.entries.find((item) => item.category !== target.category)!
+  await user.type(input(), `${other.name}{Enter}`)
+  await user.type(input(), `${target.name}{Enter}`)
+  await wait(3000)
+  expect(screen.getByRole('heading', { name: target.name })).toBeTruthy()
+  expect(loadStats(ITEM_GAME)).toMatchObject({ solved: 1, totalGuesses: 2 })
+  expect(loadStats(CLASS_GAME).solved).toBe(0)
+  await user.click(screen.getByRole('button', { name: 'Hrať ďalší item' }))
+  expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 2, guesses: [] })
 })

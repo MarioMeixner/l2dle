@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'vitest'
+import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
 import { currentStreak, EMPTY_STATS, recordWin } from '../src/game/stats'
-import { loadDaily, loadPractice, loadStats, saveDaily, saveStats } from '../src/game/storage'
+import { loadGame, loadPractice, loadStats, saveGame, saveStats } from '../src/game/storage'
 
 beforeEach(() => localStorage.clear())
 
@@ -14,10 +15,9 @@ test('a missed day resets the streak and keeps the best streak', () => {
   expect(stats).toMatchObject({ solved: 3, streak: 1, bestStreak: 2 })
 })
 
-test('a second win on the same day changes nothing', () => {
-  const stats = recordWin(EMPTY_STATS, 10, 3)
-  expect(recordWin(stats, 10, 3)).toBe(stats)
-  expect(recordWin(stats, 9, 3)).toBe(stats)
+test('more wins on one day count, but the streak stays the same', () => {
+  const stats = [10, 10, 10, 11].reduce((s, day) => recordWin(s, day, 2), EMPTY_STATS)
+  expect(stats).toEqual({ solved: 4, totalGuesses: 8, streak: 2, bestStreak: 2, lastSolvedDay: 11 })
 })
 
 test('the shown streak ends after a full missed day', () => {
@@ -26,23 +26,37 @@ test('the shown streak ends after a full missed day', () => {
   expect(currentStreak(EMPTY_STATS, 0)).toBe(0)
 })
 
-test('daily guesses load only on the same day', () => {
-  saveDaily(10, ['tyrant'])
-  expect(loadDaily(10)).toEqual(['tyrant'])
-  expect(loadDaily(11)).toEqual([])
+test('the game survives a reload', () => {
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 1, guesses: [] })
+  saveGame(CLASS_GAME, { puzzle: 5, guesses: ['tyrant'] })
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 5, guesses: ['tyrant'] })
+})
+
+test('a saved daily game continues as a numbered puzzle', () => {
+  localStorage.setItem('l2dle:daily', '{"day":20813,"guesses":["tyrant"]}')
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 2, guesses: ['tyrant'] })
 })
 
 test('stats survive a reload', () => {
   const stats = recordWin(EMPTY_STATS, 10, 3)
-  saveStats(stats)
-  expect(loadStats()).toEqual(stats)
+  saveStats(CLASS_GAME, stats)
+  expect(loadStats(CLASS_GAME)).toEqual(stats)
 })
 
 test('damaged storage does not break the game', () => {
-  localStorage.setItem('l2dle:daily', '{"day":10,"guesses":["tyrant","tyrant","nope",5]}')
+  localStorage.setItem('l2dle:game', '{"puzzle":3,"guesses":["tyrant","tyrant","nope",5]}')
   localStorage.setItem('l2dle:practice', '{"answer":"nope"}')
   localStorage.setItem('l2dle:stats', '{oops')
-  expect(loadDaily(10)).toEqual(['tyrant'])
-  expect(loadPractice()).toBeNull()
-  expect(loadStats()).toEqual(EMPTY_STATS)
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 3, guesses: ['tyrant'] })
+  expect(loadPractice(CLASS_GAME)).toBeNull()
+  expect(loadStats(CLASS_GAME)).toEqual(EMPTY_STATS)
+})
+
+test('classes and items have separate progress', () => {
+  localStorage.setItem('l2dle:daily', '{"day":20813,"guesses":["tyrant"]}')
+  saveGame(ITEM_GAME, { puzzle: 4, guesses: ['katana', 'tyrant'] })
+  expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 4, guesses: ['katana'] })
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 2, guesses: ['tyrant'] })
+  localStorage.removeItem('l2dle:items:game')
+  expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 1, guesses: [] })
 })

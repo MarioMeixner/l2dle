@@ -1,6 +1,5 @@
 import type { L2Class } from '../data/classes'
-
-export type Result = 'exact' | 'partial' | 'wrong'
+import type { Result } from './catalog'
 
 export const ATTRIBUTES = [
   { key: 'race', label: 'Rasa' },

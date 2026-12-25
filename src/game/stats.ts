@@ -14,16 +14,16 @@ export const EMPTY_STATS: Stats = {
   lastSolvedDay: null,
 }
 
-/** Adds a daily win. A second call for the same day (or an earlier day) changes nothing. */
-export function recordWin(stats: Stats, day: number, guesses: number): Stats {
-  if (stats.lastSolvedDay !== null && day <= stats.lastSolvedDay) return stats
-  const streak = stats.lastSolvedDay === day - 1 ? stats.streak + 1 : 1
+/** Adds a win. The streak counts days, so more wins on one day do not increase it. */
+export function recordWin(stats: Stats, today: number, guesses: number): Stats {
+  const last = stats.lastSolvedDay
+  const streak = last === null || last < today - 1 ? 1 : last === today - 1 ? stats.streak + 1 : stats.streak
   return {
     solved: stats.solved + 1,
     totalGuesses: stats.totalGuesses + guesses,
     streak,
     bestStreak: Math.max(stats.bestStreak, streak),
-    lastSolvedDay: day,
+    lastSolvedDay: Math.max(last ?? today, today),
   }
 }
 

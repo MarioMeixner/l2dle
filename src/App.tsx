@@ -1,33 +1,33 @@
 import { useEffect, useState } from "react";
 import giranDrawing from "./assets/giran.svg";
-import { DailyGame } from "./components/DailyGame";
+import { CLASS_GAME, ITEM_GAME } from "./catalogs";
+import { MainGame } from "./components/MainGame";
 import { PracticeGame } from "./components/PracticeGame";
 import { SmartImage } from "./components/SmartImage";
-import { puzzleNumber, utcDay } from "./game/daily";
+import type { Catalog, Entry } from "./game/catalog";
+import { loadGame, saveGame } from "./game/storage";
 
 /** Your screenshot is on top. If the file is missing, the browser shows the drawing. */
 const SCENE = `url("${import.meta.env.BASE_URL}images/giran.webp"), url("${giranDrawing}")`;
 
-type Mode = "daily" | "practice";
+type Mode = "classes" | "items" | "practice";
 
 const MODES: { id: Mode; label: string }[] = [
-  { id: "daily", label: "Denná hra" },
+  { id: "classes", label: "Classy" },
+  { id: "items", label: "Itemy" },
   { id: "practice", label: "Tréning" },
 ];
 
-/** The current UTC day. Changes at midnight while the page is open. */
-function useUtcDay(): number {
-  const [day, setDay] = useState(() => utcDay());
-  useEffect(() => {
-    const timer = setInterval(() => setDay(utcDay()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return day;
+function useGame<T extends Entry>(catalog: Catalog<T>) {
+  const [game, setGame] = useState(() => loadGame(catalog));
+  useEffect(() => saveGame(catalog, game), [catalog, game]);
+  return [game, setGame] as const;
 }
 
 export function App() {
-  const [mode, setMode] = useState<Mode>("daily");
-  const day = useUtcDay();
+  const [mode, setMode] = useState<Mode>("classes");
+  const [classGame, setClassGame] = useGame(CLASS_GAME);
+  const [itemGame, setItemGame] = useGame(ITEM_GAME);
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-2 py-5 sm:px-4 sm:py-8">
@@ -51,7 +51,9 @@ export function App() {
       </h1>
       <main className="window">
         <p className="window-title">
-          {mode === "daily" ? `Denná hádanka #${puzzleNumber(day)}` : "Tréning"}
+          {mode === "practice" && "Tréning"}
+          {mode === "classes" && `Hádanka #${classGame.puzzle}`}
+          {mode === "items" && `Hádanka #${itemGame.puzzle}`}
         </p>
         <div className="p-2 sm:p-4">
           <nav
@@ -71,15 +73,28 @@ export function App() {
             ))}
           </nav>
           <p className="mx-auto max-w-xl px-2 py-5 text-center text-balance">
-            {mode === "daily"
-              ? `Uhádni druhý prestup z Lineage 2, hádanka #${puzzleNumber(day)}. Dnes majú všetci rovnakú classu.`
-              : "Uhádni náhodnú 2nd class z Lineage 2. Tréning nemení tvoju sériu."}
+            {mode === "classes" && CLASS_GAME.text.intro}
+            {mode === "items" && ITEM_GAME.text.intro}
+            {mode === "practice" &&
+              "Uhádni náhodnú 2nd class z Lineage 2. Tréning nemení tvoje štatistiky."}
           </p>
-          {mode === "daily" ? (
-            <DailyGame key={day} day={day} />
-          ) : (
-            <PracticeGame />
+          {mode === "classes" && (
+            <MainGame
+              key={`classes-${classGame.puzzle}`}
+              catalog={CLASS_GAME}
+              game={classGame}
+              onChange={setClassGame}
+            />
           )}
+          {mode === "items" && (
+            <MainGame
+              key={`items-${itemGame.puzzle}`}
+              catalog={ITEM_GAME}
+              game={itemGame}
+              onChange={setItemGame}
+            />
+          )}
+          {mode === "practice" && <PracticeGame catalog={CLASS_GAME} />}
         </div>
       </main>
       <footer className="mt-auto pt-10 text-center text-sm [text-shadow:0_1px_2px_#000,0_0_4px_#000]">

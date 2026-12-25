@@ -10,7 +10,7 @@ export default function CardPreview() {
     <main className="grid grid-cols-2 gap-4 p-4 md:grid-cols-3 lg:grid-cols-5">
       {keys.map((key) => (
         <figure key={key}>
-          <CharacterCard cls={CLASSES.find((c) => characterKey(c) === key)!} />
+          <CharacterCard entry={CLASSES.find((c) => characterKey(c) === key)!} />
           <figcaption className="text-base">
             {key}: {JSON.stringify(LOGO_POSITIONS[key])}
           </figcaption>

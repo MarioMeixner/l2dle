@@ -9,16 +9,16 @@ import { SmartImage } from './SmartImage'
  * The frame has the exact size of the image, without a crop.
  * Thus the logo position in % is correct at every width.
  */
-export function CharacterCard({ cls }: { cls: L2Class }) {
+export function CharacterCard({ entry }: { entry: L2Class }) {
   const [ready, setReady] = useState(false)
-  const key = characterKey(cls)
+  const key = characterKey(entry)
   const { x, y, size } = LOGO_POSITIONS[key]
   return (
     <div className="relative overflow-hidden" data-testid="character-card">
       <div className={ready ? 'hero-reveal' : 'opacity-0'}>
         <SmartImage
           src={characterImage(key)}
-          alt={`${cls.race} ${cls.type}`}
+          alt={`${entry.race} ${entry.type}`}
           className="h-auto w-full"
           placeholder={<CharacterPlaceholder id={key} />}
           onReady={() => setReady(true)}
@@ -31,7 +31,7 @@ export function CharacterCard({ cls }: { cls: L2Class }) {
         >
           <div className="logo-halo halo-reveal absolute -inset-1/2 rounded-full" />
           <div className="logo logo-reveal relative h-full w-full">
-            <ClassIcon cls={cls} className="h-full w-full" />
+            <ClassIcon entry={entry} className="h-full w-full" />
           </div>
         </div>
       )}

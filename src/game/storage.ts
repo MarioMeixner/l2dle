@@ -1,9 +1,17 @@
-import { findClass } from '../data/classes'
+import type { Catalog } from './catalog'
 import { EMPTY_STATS, type Stats } from './stats'
 
-const DAILY_KEY = 'l2dle:daily'
-const PRACTICE_KEY = 'l2dle:practice'
-const STATS_KEY = 'l2dle:stats'
+/** From the version with one class each day. Puzzle 1 was on this UTC day. */
+const OLD_DAILY_KEY = 'l2dle:daily'
+const OLD_FIRST_DAY = 20812
+
+/** The storage needs only the key and the check for a known slug. */
+type Source = Pick<Catalog, 'storageKey'> & { find: (slug: string) => unknown }
+
+export interface MainGame {
+  puzzle: number
+  guesses: string[]
+}
 
 export interface PracticeGame {
   answer: string
@@ -29,30 +37,37 @@ function write(key: string, value: unknown): void {
   }
 }
 
-const cleanGuesses = (value: unknown): string[] =>
+const cleanGuesses = (source: Source, value: unknown): string[] =>
   Array.isArray(value)
-    ? [...new Set(value.filter((s): s is string => typeof s === 'string' && !!findClass(s)))]
+    ? [...new Set(value.filter((s): s is string => typeof s === 'string' && !!source.find(s)))]
     : []
 
-export function loadDaily(day: number): string[] {
-  const saved = read(DAILY_KEY)
-  return saved?.day === day ? cleanGuesses(saved.guesses) : []
+const isPuzzle = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1
+
+export function loadGame(source: Source): MainGame {
+  const saved = read(`${source.storageKey}:game`)
+  if (isPuzzle(saved?.puzzle)) return { puzzle: saved.puzzle, guesses: cleanGuesses(source, saved.guesses) }
+
+  const old = source.storageKey === 'l2dle' ? read(OLD_DAILY_KEY) : null
+  const puzzle = Number(old?.day) - OLD_FIRST_DAY + 1
+  return isPuzzle(puzzle) ? { puzzle, guesses: cleanGuesses(source, old?.guesses) } : { puzzle: 1, guesses: [] }
 }
 
-export const saveDaily = (day: number, guesses: readonly string[]): void =>
-  write(DAILY_KEY, { day, guesses })
+export const saveGame = (source: Source, game: MainGame): void =>
+  write(`${source.storageKey}:game`, game)
 
-export function loadPractice(): PracticeGame | null {
-  const saved = read(PRACTICE_KEY)
-  return typeof saved?.answer === 'string' && findClass(saved.answer)
-    ? { answer: saved.answer, guesses: cleanGuesses(saved.guesses) }
+export function loadPractice(source: Source): PracticeGame | null {
+  const saved = read(`${source.storageKey}:practice`)
+  return typeof saved?.answer === 'string' && source.find(saved.answer)
+    ? { answer: saved.answer, guesses: cleanGuesses(source, saved.guesses) }
     : null
 }
 
-export const savePractice = (game: PracticeGame): void => write(PRACTICE_KEY, game)
+export const savePractice = (source: Source, game: PracticeGame): void =>
+  write(`${source.storageKey}:practice`, game)
 
-export function loadStats(): Stats {
-  const saved = read(STATS_KEY)
+export function loadStats(source: Source): Stats {
+  const saved = read(`${source.storageKey}:stats`)
   if (!saved) return EMPTY_STATS
   const count = (value: unknown) => (Number.isInteger(value) && (value as number) >= 0 ? (value as number) : 0)
   return {
@@ -64,4 +79,5 @@ export function loadStats(): Stats {
   }
 }
 
-export const saveStats = (stats: Stats): void => write(STATS_KEY, stats)
+export const saveStats = (source: Source, stats: Stats): void =>
+  write(`${source.storageKey}:stats`, stats)
