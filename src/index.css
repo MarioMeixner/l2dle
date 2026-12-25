@@ -1,0 +1,260 @@
+@import 'tailwindcss';
+
+/*
+ * Look of the Interlude interface: dark windows with bronze frames above the game world,
+ * item slots, glossy gauges and small Tahoma text. Drawn in CSS, without game textures.
+ */
+@theme {
+  --color-ink: #12110f;
+  --color-well: #0a0a09;
+  --color-bronze: #8a7b5c;
+  --color-label: #b9a47f;
+  --color-text: #e4decf;
+  --color-gold: #ffd968;
+  --color-row: #3d3727;
+  --color-exact: #2c6a2c;
+  --color-partial: #9a5410;
+  --color-wrong: #8a2222;
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-sans: Tahoma, Verdana, 'DejaVu Sans', sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #12161a;
+    color-scheme: dark;
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 1px;
+  }
+}
+
+@layer components {
+  /* The game world behind the window. App.tsx sets the picture. */
+  .scene {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: center bottom / cover;
+  }
+  /* Keeps the logo and the footer readable on every picture. */
+  .scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(8 10 18 / 0.6), rgb(8 10 18 / 0.12) 30%, rgb(8 10 18 / 0.12) 75%, rgb(8 10 18 / 0.65));
+  }
+
+  .window {
+    border: 1px solid #000;
+    background: linear-gradient(rgb(30 28 24 / 0.95), rgb(14 13 12 / 0.95) 12rem);
+    box-shadow:
+      inset 0 0 0 1px var(--color-bronze),
+      inset 0 0 0 2px #000,
+      inset 0 0 0 3px #38332a,
+      0 10px 30px rgb(0 0 0 / 0.6);
+    padding: 3px;
+  }
+  .window-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 1.9rem;
+    border-bottom: 1px solid #000;
+    background: linear-gradient(#5a5342, #38332a 48%, #25211b 52%, #302b23);
+    box-shadow: 0 1px 0 rgb(138 123 92 / 0.45);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #efe6cd;
+    text-shadow: 0 1px 1px #000;
+  }
+  .window-title::before,
+  .window-title::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    rotate: 45deg;
+    border: 1px solid #000;
+    background: var(--color-label);
+  }
+
+  /* A dark area that is sunk into the window: input, list, status text. */
+  .well {
+    border: 1px solid #000;
+    background: var(--color-well);
+    box-shadow:
+      0 0 0 1px #4a4436,
+      inset 0 2px 5px rgb(0 0 0 / 0.8);
+  }
+
+  .button,
+  .tab {
+    border: 1px solid #000;
+    border-radius: 2px;
+    background: linear-gradient(#6a6250, #453f33 48%, #2f2a22 52%, #3f392e);
+    box-shadow: inset 0 0 0 1px rgb(185 164 127 / 0.55);
+    color: #f1e9d3;
+    text-shadow: 0 1px 1px #000;
+  }
+  .button {
+    min-width: 11rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 1.25rem;
+  }
+  .button:hover,
+  .tab:hover {
+    filter: brightness(1.2);
+  }
+  .button:active {
+    background: linear-gradient(#2a261f, #3a352b);
+  }
+  .tab {
+    min-height: 2.25rem;
+    padding: 0.3rem 1.4rem;
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+  }
+  .tab[aria-pressed='false'] {
+    background: linear-gradient(#35312a, #1d1a16);
+    box-shadow: inset 0 1px 0 rgb(185 164 127 / 0.3);
+    color: var(--color-label);
+  }
+
+  .slot {
+    border: 1px solid #000;
+    background: linear-gradient(135deg, #2b2823, #0d0c0b);
+    box-shadow: 0 0 0 1px #6b604a;
+    padding: 2px;
+  }
+
+  .gauge {
+    position: relative;
+    height: 1.35rem;
+    overflow: hidden;
+    border: 1px solid #000;
+    background: #1c1608;
+    box-shadow: 0 0 0 1px #6b604a;
+  }
+  .gauge-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: linear-gradient(#e0b04c, #a8741a 45%, #7d520c 55%, #a26c14);
+  }
+
+  .tile[data-result='exact'] {
+    --tile: var(--color-exact);
+  }
+  .tile[data-result='partial'] {
+    --tile: var(--color-partial);
+  }
+  .tile[data-result='wrong'] {
+    --tile: var(--color-wrong);
+  }
+  .tile {
+    border: 1px solid #000;
+    /* The gloss is the same as on the HP, MP and CP gauges. */
+    background: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04) 38%, rgb(0 0 0 / 0.16) 42%, transparent) var(--tile);
+    box-shadow:
+      0 0 0 1px #6b604a,
+      inset 0 0 0 1px rgb(255 255 255 / 0.12);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+  }
+  /* The base styles are the final state, so no animation means the full result. */
+  .tile-flip {
+    animation: flip 520ms ease-in-out backwards;
+    animation-delay: calc(var(--i) * 260ms);
+  }
+
+  .hero-reveal {
+    animation: hero 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .logo {
+    filter: drop-shadow(0 0 10px rgb(255 214 130 / 0.75));
+  }
+  .logo-reveal {
+    animation: logo 1300ms cubic-bezier(0.2, 0.9, 0.3, 1) 1000ms backwards;
+  }
+  .logo-halo {
+    background: radial-gradient(circle, rgb(255 226 160 / 0.75), rgb(255 200 100 / 0.25) 45%, transparent 70%);
+  }
+  .halo-reveal {
+    animation: halo 1500ms ease-out 1000ms backwards;
+  }
+}
+
+@keyframes flip {
+  0% {
+    transform: perspective(500px) rotateX(0);
+    background-color: #1d1a16;
+    color: transparent;
+    text-shadow: none;
+  }
+  49.9% {
+    transform: perspective(500px) rotateX(90deg);
+    background-color: #1d1a16;
+    color: transparent;
+    text-shadow: none;
+  }
+  50% {
+    transform: perspective(500px) rotateX(90deg);
+    background-color: var(--tile);
+  }
+  100% {
+    transform: perspective(500px) rotateX(0);
+    background-color: var(--tile);
+  }
+}
+@keyframes hero {
+  from {
+    opacity: 0;
+    filter: brightness(0);
+    transform: scale(1.06);
+  }
+  60% {
+    opacity: 1;
+    filter: brightness(0.35);
+  }
+}
+@keyframes logo {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    filter: brightness(3) drop-shadow(0 0 0 rgb(255 214 130 / 0));
+  }
+  55% {
+    opacity: 1;
+    scale: 1.12;
+    filter: brightness(1.6) drop-shadow(0 0 34px rgb(255 214 130 / 1));
+  }
+}
+@keyframes halo {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

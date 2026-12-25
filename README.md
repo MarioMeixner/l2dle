@@ -1,0 +1,99 @@
+# L2dle
+
+A daily puzzle. Guess the second transfer class from Lineage 2 Interlude (31 classes, no Kamael).
+
+## Commands
+
+| Command | Result |
+|---|---|
+| `npm install` | Installs the dependencies |
+| `npm run dev` | Starts the game at http://localhost:5173 |
+| `npm test` | Runs the tests |
+| `npm run build` | Checks the types and writes the static site to `dist/` |
+
+There is no backend. The game saves its state in `localStorage`.
+
+## Images to supply
+
+The game shows an SVG placeholder for each missing file. Add a file with the correct name, then reload the page. No code change is necessary.
+
+### Title logo (1 file)
+
+File: `public/images/logo-l2.png`. It replaces "L2" in the title. Use a transparent background. Without the file, the title shows the text "L2".
+
+### Background (1 file, optional)
+
+File: `public/images/giran.webp`. Use a landscape screenshot of Giran, for example 1920 × 1080 px. The game window covers the center, so the left and right sides are the most visible. Without the file, the page shows the drawing `src/assets/giran.svg`.
+
+### Characters (9 files)
+
+Folder: `public/images/characters/`. A portrait format is best, for example 900 × 1200 px. The game does not crop the image.
+
+- `human-fighter.webp`
+- `human-mystic.webp`
+- `elf-fighter.webp`
+- `elf-mystic.webp`
+- `dark-elf-fighter.webp`
+- `dark-elf-mystic.webp`
+- `orc-fighter.webp`
+- `orc-mystic.webp`
+- `dwarf-fighter.webp`
+
+### Class logos (31 files)
+
+Folder: `public/images/classes/`. Use a square image with a transparent background, for example 256 × 256 px.
+
+- `gladiator.webp`
+- `warlord.webp`
+- `paladin.webp`
+- `dark-avenger.webp`
+- `treasure-hunter.webp`
+- `hawkeye.webp`
+- `sorcerer.webp`
+- `necromancer.webp`
+- `warlock.webp`
+- `bishop.webp`
+- `prophet.webp`
+- `temple-knight.webp`
+- `swordsinger.webp`
+- `plainswalker.webp`
+- `silver-ranger.webp`
+- `spellsinger.webp`
+- `elemental-summoner.webp`
+- `elven-elder.webp`
+- `shillien-knight.webp`
+- `bladedancer.webp`
+- `abyss-walker.webp`
+- `phantom-ranger.webp`
+- `spellhowler.webp`
+- `phantom-summoner.webp`
+- `shillien-elder.webp`
+- `destroyer.webp`
+- `tyrant.webp`
+- `overlord.webp`
+- `warcryer.webp`
+- `bounty-hunter.webp`
+- `warsmith.webp`
+
+## Logo position on the victory card
+
+The file `src/config/victoryCard.ts` has one entry for each character image:
+
+- `x`: center of the logo, in % of the image width. Use the center of the head.
+- `y`: center of the logo, in % of the image height. Use the neck or the chest, below the head.
+- `size`: width of the logo, in % of the image width.
+
+The current values fit the placeholders. When you add the real images:
+
+1. Run `npm run dev`.
+2. Open http://localhost:5173/?preview=cards to see all 9 cards. This page is not in the production build.
+3. Change the values in the config. The page updates when you save.
+
+## Data
+
+- The class data is in `src/data/classes.ts`. The source is the [L2Hub Interlude database](https://l2hub.info/il/classes).
+- Lines with `TODO: verify` have a weapon value that the source does not confirm.
+- A test makes sure that no two classes have the same attribute combination.
+- Do not change `FIRST_DAY` or the shuffle in `src/game/daily.ts` after the release. A change gives different daily answers.
+
+Fan-made project, not affiliated with NCSoft.
