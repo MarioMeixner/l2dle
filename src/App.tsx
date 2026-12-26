@@ -115,7 +115,8 @@ function GamePage({ mode, username, onChangeMode, onLogout }: GamePageProps) {
         />
         <span aria-hidden="true">dle</span>
       </h1>
-      <main className="window">
+      {/* The blur of each window makes a stacking context, so lift this one: its list must cover the scoreboard. */}
+      <main className="window relative z-10">
         <p className="window-title">
           {mode === "practice" && "Tréning"}
           {mode === "music" && "Hudba miest"}
