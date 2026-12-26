@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { TOWNS, townsWithTrack } from '../data/towns'
 import { isCorrectTown, loadMusic, randomTrack, saveMusic, TRACKS, type MusicState, type Tracks } from '../game/music'
 import { utcHour } from '../game/puzzle'
-import { solvedText } from '../game/share'
 import { NextPuzzle } from './NextPuzzle'
+import { VictoryCard } from './VictoryCard'
 
 function Player({ src, autoPlay }: { src: string; autoPlay: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null)
@@ -62,6 +62,14 @@ function Player({ src, autoPlay }: { src: string; autoPlay: boolean }) {
   )
 }
 
+/** The towns have no pictures, so the victory card shows a note. */
+const NoteIcon = () => (
+  <svg viewBox="0 0 64 64" className="slot block h-full w-full" aria-hidden="true">
+    <rect width="64" height="64" fill="#1d2f5c" />
+    <path d="M24 16 48 11v30a7 6 0 1 1-4-5.4V21l-16 3.4V46a7 6 0 1 1-4-5.4z" fill="#fff" />
+  </svg>
+)
+
 interface RoundProps {
   src: string
   game: MusicState
@@ -86,15 +94,14 @@ function Round({ src, game, autoPlay, onGuess, onNext }: RoundProps) {
     <div className="flex flex-col gap-5">
       <Player src={src} autoPlay={autoPlay} />
       {solved && (
-        <section aria-labelledby="town-title" className="flex flex-col items-center gap-4 text-center">
-          <div>
-            <h2 id="town-title" ref={headingRef} tabIndex={-1} className="font-display text-3xl leading-tight text-balance text-gold outline-none [text-shadow:0_2px_3px_#000]">
-              {townsWithTrack(answer).map((town) => town.name).join(' / ')}
-            </h2>
-            <p className="mt-1.5 first-letter:uppercase">{solvedText(guesses.length)}</p>
-          </div>
+        <VictoryCard
+          icon={<NoteIcon />}
+          title={townsWithTrack(answer).map((town) => town.name).join(' / ')}
+          guesses={guesses.length}
+          headingRef={headingRef}
+        >
           <NextPuzzle hour={game.hour} label="Hrať ďalšiu hudbu" onNext={onNext} />
-        </section>
+        </VictoryCard>
       )}
       <p role="status" className="min-h-6 text-center">
         {lastTown && !solved && `${lastTown.name}: nesprávne mesto. Skús to znova.`}

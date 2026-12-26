@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getEntry, isWin, type Catalog, type Entry } from '../game/catalog'
-import { solvedText } from '../game/share'
 import { GuessBoard, Legend } from './GuessBoard'
 import { Picker } from './Picker'
+import { VictoryCard } from './VictoryCard'
 
 /** Time for the last tile to finish its flip. */
 const flipMs = (tiles: number) => (tiles - 1) * 260 + 520 + 250
@@ -54,31 +54,22 @@ export function Game<T extends Entry>({ catalog, answerSlug, guesses, onGuess, c
   return (
     <div className="flex flex-col gap-5">
       {revealed ? (
-        <section
-          aria-labelledby="victory-title"
-          className="window mx-auto w-full max-w-md"
+        <VictoryCard
+          icon={<Icon entry={answer} className="h-full w-full" />}
+          title={answer.name}
+          guesses={guesses.length}
+          headingRef={headingRef}
+          note={
+            winner &&
+            winner !== answerSlug && (
+              <p className="mt-1.5 text-sm text-label">
+                {getEntry(catalog, winner).name} má rovnaké vlastnosti, preto tvoj tip platí.
+              </p>
+            )
+          }
         >
-          <div className="flex flex-col justify-center gap-5 p-5 text-center sm:p-6">
-            <div className="relative mx-auto mt-2 size-24">
-              <div className="logo-halo halo-reveal absolute -inset-1/4 rounded-full" />
-              <div className="logo logo-reveal relative h-full w-full">
-                <Icon entry={answer} className="h-full w-full" />
-              </div>
-            </div>
-            <div>
-              <h2 id="victory-title" ref={headingRef} tabIndex={-1} className="font-display text-3xl leading-tight text-balance text-gold outline-none [text-shadow:0_2px_3px_#000]">
-                {answer.name}
-              </h2>
-              <p className="mt-1.5 first-letter:uppercase">{solvedText(guesses.length)}</p>
-              {winner && winner !== answerSlug && (
-                <p className="mt-1.5 text-sm text-label">
-                  {getEntry(catalog, winner).name} má rovnaké vlastnosti, preto tvoj tip platí.
-                </p>
-              )}
-            </div>
-            {children}
-          </div>
-        </section>
+          {children}
+        </VictoryCard>
       ) : (
         <div className="flex flex-col gap-4">
           <Picker catalog={catalog} guesses={guesses} disabled={solved} onPick={guess} />
