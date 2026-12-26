@@ -1,15 +1,15 @@
-import { findTown, townsWithTrack } from '../data/towns'
+import { findTown } from '../data/towns'
 import { loadPractice, savePractice, type PracticeGame } from './storage'
 
-/** Track name -> URL of the audio file. */
+/** Town slug -> URL of the audio file. */
 export type Tracks = Readonly<Record<string, string>>
 
-/** Finds the track name in each path. Ignores a file that belongs to no town. */
+/** Finds the town slug in each path. Ignores a file that belongs to no town. */
 export function tracksFromFiles(files: Record<string, string>): Tracks {
   return Object.fromEntries(
     Object.entries(files)
       .map(([path, url]) => [path.replace(/^.*\//, '').replace(/\.[^.]+$/, ''), url] as const)
-      .filter(([track]) => townsWithTrack(track).length > 0),
+      .filter(([slug]) => findTown(slug)),
   )
 }
 
@@ -26,15 +26,10 @@ export function randomTrack(tracks: Tracks, previous?: string, random: () => num
   return pool[Math.floor(random() * pool.length)] ?? null
 }
 
-/** The answer is a track name. The guesses are town slugs. */
+/** The answer and the guesses are town slugs. */
 export type MusicState = PracticeGame
 
-const SOURCE = {
-  storageKey: 'l2dle:music',
-  find: (slug: string) => findTown(slug) ?? townsWithTrack(slug)[0],
-}
+const SOURCE = { storageKey: 'l2dle:music', find: findTown }
 
 export const loadMusic = (): MusicState | null => loadPractice(SOURCE)
 export const saveMusic = (game: MusicState): void => savePractice(SOURCE, game)
-
-export const isCorrectTown = (slug: string, track: string): boolean => findTown(slug)?.track === track

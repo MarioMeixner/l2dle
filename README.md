@@ -1,6 +1,6 @@
 # L2dle
 
-A puzzle game. Guess the second transfer class from Lineage 2 Interlude (31 classes, no Kamael), or an item (183 weapons, armor parts and jewels, from No grade to S grade). In the "Hudba" mode, listen to the music and guess the town (17 towns).
+A puzzle game. Guess the second transfer class from Lineage 2 Interlude (31 classes, no Kamael), or an item (183 weapons, armor parts and jewels, from No grade to S grade). In the "Hudba" mode, listen to the music and guess the town (15 towns).
 
 ## Commands
 
@@ -69,30 +69,29 @@ Folder: `public/images/classes/`. Use a square image with a transparent backgrou
 
 Folder: `public/images/items/`. The icons are 32 × 32 px PNG files from L2Hub. Some items share an icon.
 
-## Music to supply (16 files)
+## Music (15 files, included)
 
-Folder: `src/assets/music/`. Use `.mp3`, `.ogg` or `.m4a` files. MP3 operates in all browsers. The project does not contain the music.
+Folder: `src/assets/music/`. Use `.mp3`, `.ogg` or `.m4a` files. MP3 operates in all browsers.
 
-The quiz plays only the tracks that have a file, so you can start with some of the files. After you add a file, build the site again.
+The file name is the `slug` of the town in `src/data/towns.ts`. After you change a file, build the site again.
 
-- `talking-island.mp3`
-- `elven-village.mp3`
-- `dark-elven-village.mp3`
+- `talking-island.m4a`
+- `elven-village.m4a`
+- `dark-elven-village.m4a`
 - `orc-village.mp3`
 - `dwarven-village.mp3`
 - `gludin.mp3`
-- `gludio.mp3`
+- `gludio.m4a`
 - `dion.mp3`
-- `floran.mp3`
-- `giran.mp3`
+- `giran.m4a`
 - `oren.mp3`
 - `hunters-village.mp3`
 - `heine.mp3`
 - `aden.mp3`
 - `rune.mp3`
-- `goddard-schuttgart.mp3`
+- `goddard.m4a`
 
-Goddard and Schuttgart share one track, and the quiz accepts the two towns. If your files are different, change the `track` values in `src/data/towns.ts`.
+Floran and Schuttgart are not in the quiz.
 
 ## Data
 

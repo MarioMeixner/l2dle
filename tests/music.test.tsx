@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { MusicGame } from '../src/components/MusicGame'
 import { TOWNS } from '../src/data/towns'
-import { isCorrectTown, loadMusic, randomTrack, saveMusic, tracksFromFiles } from '../src/game/music'
+import { loadMusic, randomTrack, saveMusic, TRACKS as FILES, tracksFromFiles } from '../src/game/music'
 
 beforeEach(() => localStorage.clear())
 afterEach(() => {
@@ -14,8 +14,9 @@ afterEach(() => {
 const TRACKS = { giran: '/giran.mp3', aden: '/aden.mp3' }
 const town = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(`^${name}`) })
 
-test('there are 17 different towns', () => {
-  expect(new Set(TOWNS.map((t) => t.slug)).size).toBe(17)
+test('each of the 15 towns has a music file', () => {
+  expect(TOWNS).toHaveLength(15)
+  expect(Object.keys(FILES).sort()).toEqual(TOWNS.map((t) => t.slug).sort())
 })
 
 test('only files with the name of a track are in the quiz', () => {
@@ -26,12 +27,6 @@ test('a track does not repeat, unless it is the only one', () => {
   expect(randomTrack(TRACKS, 'giran', () => 0)).toBe('aden')
   expect(randomTrack({ giran: '/a' }, 'giran')).toBe('giran')
   expect(randomTrack({})).toBeNull()
-})
-
-test('towns with the same music are both correct', () => {
-  expect(isCorrectTown('goddard', 'goddard-schuttgart')).toBe(true)
-  expect(isCorrectTown('schuttgart', 'goddard-schuttgart')).toBe(true)
-  expect(isCorrectTown('giran', 'goddard-schuttgart')).toBe(false)
 })
 
 test('wrong guess, reload, win and next track', async () => {

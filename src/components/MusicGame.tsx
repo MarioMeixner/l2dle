@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { TOWNS, townsWithTrack } from '../data/towns'
-import { isCorrectTown, loadMusic, randomTrack, saveMusic, TRACKS, type MusicState, type Tracks } from '../game/music'
+import { findTown, TOWNS } from '../data/towns'
+import { loadMusic, randomTrack, saveMusic, TRACKS, type MusicState, type Tracks } from '../game/music'
 import { utcHour } from '../game/puzzle'
 import { NextPuzzle } from './NextPuzzle'
 import { VictoryCard } from './VictoryCard'
@@ -82,7 +82,7 @@ function Round({ src, game, autoPlay, onGuess, onNext }: RoundProps) {
   const { answer, guesses } = game
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [last, setLast] = useState<string | null>(null)
-  const solved = guesses.some((slug) => isCorrectTown(slug, answer))
+  const solved = guesses.includes(answer)
   const lastTown = TOWNS.find((town) => town.slug === last)
 
   // The town buttons are disabled after a win, so move the focus to the result.
@@ -96,7 +96,7 @@ function Round({ src, game, autoPlay, onGuess, onNext }: RoundProps) {
       {solved && (
         <VictoryCard
           icon={<NoteIcon />}
-          title={townsWithTrack(answer).map((town) => town.name).join(' / ')}
+          title={findTown(answer)?.name ?? answer}
           guesses={guesses.length}
           headingRef={headingRef}
         >
@@ -109,7 +109,7 @@ function Round({ src, game, autoPlay, onGuess, onNext }: RoundProps) {
       <ul aria-label="Mestá" className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
         {TOWNS.map(({ slug, name }) => {
           const guessed = guesses.includes(slug)
-          const correct = solved && isCorrectTown(slug, answer)
+          const correct = solved && slug === answer
           const result = correct ? 'exact' : guessed ? 'wrong' : undefined
           return (
             <li key={slug}>
