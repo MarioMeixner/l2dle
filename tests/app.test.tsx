@@ -6,7 +6,7 @@ import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
 import { getClass } from '../src/data/classes'
 import { getEntry } from '../src/game/catalog'
 import { puzzleSlug } from '../src/game/puzzle'
-import { loadGame, loadPractice, loadStats } from '../src/game/storage'
+import { loadGame, loadPractice, loadStats, loadUsername, saveUsername } from '../src/game/storage'
 
 const NOON = Date.UTC(2027, 0, 10, 12)
 const answer = getClass(puzzleSlug(CLASS_GAME.slugs, 1))
@@ -14,6 +14,7 @@ const wrong = getClass(answer.slug === 'gladiator' ? 'tyrant' : 'gladiator')
 
 beforeEach(() => {
   localStorage.clear()
+  saveUsername('mdfk')
   vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true })
 })
 afterEach(() => {
@@ -109,4 +110,32 @@ test('items: a guess, a win and separate stats', async () => {
   expect(loadStats(CLASS_GAME).solved).toBe(0)
   await user.click(screen.getByRole('button', { name: 'Hrať ďalší item' }))
   expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 2, guesses: [] })
+})
+
+test('login: the name is necessary, stays after a reload, and logout keeps the progress', async () => {
+  saveUsername(null)
+  const user = setup()
+  const view = render(<App />)
+  const field = screen.getByRole('textbox', { name: 'ID' })
+  await user.type(field, '   {Enter}')
+  expect(loadUsername()).toBeNull()
+  expect(screen.queryByRole('combobox')).toBeNull()
+
+  await user.type(field, 'Tester {Enter}')
+  expect(loadUsername()).toBe('Tester')
+  await user.type(input(), `${wrong.name}{Enter}`)
+
+  view.unmount()
+  render(<App />)
+  expect(screen.getByText('Tester')).toBeTruthy()
+
+  await user.click(screen.getByRole('button', { name: 'Odhlásiť sa' }))
+  expect(loadUsername()).toBeNull()
+  await user.type(screen.getByRole('textbox', { name: 'ID' }), 'Druhy{Enter}')
+  expect(screen.queryByRole('region', { name: 'Tvoje tipy' })).toBeNull()
+
+  await user.click(screen.getByRole('button', { name: 'Odhlásiť sa' }))
+  await user.type(screen.getByRole('textbox', { name: 'ID' }), 'tester{Enter}')
+  expect(screen.getByRole('region', { name: 'Tvoje tipy' })).toBeTruthy()
+  expect(loadGame(CLASS_GAME).guesses).toEqual([wrong.slug])
 })

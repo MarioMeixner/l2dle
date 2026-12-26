@@ -56,6 +56,109 @@
     background: linear-gradient(rgb(8 10 18 / 0.6), rgb(8 10 18 / 0.12) 30%, rgb(8 10 18 / 0.12) 75%, rgb(8 10 18 / 0.65));
   }
 
+  /*
+   * The login picture is square and its panel is at 50.5% / 50%. The stage keeps the picture and
+   * the panel together. On a wide screen the logo stays visible, and a blurred copy fills the sides.
+   */
+  .login {
+    --stage: max(100dvh, min(100vw, 130dvh));
+    position: relative;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .login::before {
+    content: '';
+    position: absolute;
+    inset: -3rem;
+    background: var(--login-screen) center / cover;
+    filter: blur(20px) brightness(0.7);
+  }
+  .login-stage {
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--stage) / 2);
+    width: var(--stage);
+    height: var(--stage);
+  }
+  .login-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--login-screen) center / 100% 100%;
+  }
+  @media (min-aspect-ratio: 13 / 10) {
+    .login-stage::before {
+      mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    }
+  }
+  .login-panel {
+    position: absolute;
+    top: 50%;
+    left: 50.5%;
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    width: max(24.6%, 17rem);
+    min-height: max(11.2%, 7.5rem);
+    padding: 1rem;
+    border: 2px solid transparent;
+    border-radius: 7px;
+    /*
+     * Lighter steel at the two sides, then the brown surface, then the bronze frame.
+     * Opaque: the panel in the picture must not show through.
+     */
+    background:
+      linear-gradient(to right, #45463f, #33322d 3%, transparent 5.5%, transparent 94.5%, #33322d 97%, #45463f) padding-box,
+      linear-gradient(#2a2422, #2a2422) padding-box,
+      linear-gradient(to right, #e6d3b8, #b39c7c 6%, #a8906f 94%, #e6d3b8) border-box;
+    box-shadow:
+      0 0 0 1px #17100c,
+      0 2px 6px rgb(0 0 0 / 0.6);
+    color: #dcdad6;
+    text-shadow: 1px 1px 1px #000;
+  }
+  .login-field {
+    width: 11rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid #3a3a3c;
+    background: #111;
+    box-shadow: inset 2px 2px 3px #000;
+    /* A smaller font makes iOS zoom into the page. */
+    font-size: 1rem;
+  }
+  .login-field:focus-visible {
+    border-color: #b39c7c;
+    outline: none;
+  }
+  .login-button {
+    min-width: 8.5rem;
+    min-height: 2rem;
+    border: 1px solid;
+    border-color: #7d7566 #6a5a48 #5c4c3c;
+    border-radius: 2px;
+    background: linear-gradient(#514a3c, #3d3527 45%, #29221a 58%, #4a3722);
+    box-shadow:
+      inset 1px 0 0 rgb(230 215 190 / 0.22),
+      inset -1px 0 0 rgb(230 215 190 / 0.22),
+      0 1px 2px #000;
+    font-size: 0.875rem;
+    color: #e6dcb8;
+    text-shadow: 1px 1px 1px #000;
+  }
+  .login-button:hover:enabled {
+    filter: brightness(1.25);
+  }
+  .login-button:active:enabled {
+    background: linear-gradient(#29221a, #3d3527);
+  }
+  .login-button:disabled {
+    cursor: default;
+    color: rgb(230 220 184 / 0.7);
+  }
+
   .window {
     border: 1px solid #000;
     background: linear-gradient(rgb(30 28 24 / 0.95), rgb(14 13 12 / 0.95) 12rem);

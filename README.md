@@ -13,6 +13,8 @@ A puzzle game. Guess the second transfer class from Lineage 2 Interlude (31 clas
 
 There is no backend. The game saves its state in `localStorage`.
 
+The login page asks only for a username (ID). There is no password. Each username has its own progress and stats in the browser. Upper and lower case letters are the same username. The first username gets the progress from the version without usernames. The page uses the picture `public/images/login-screen.jpeg`.
+
 ## Images to supply
 
 The game shows an SVG placeholder for each missing file. Add a file with the correct name, then reload the page. No code change is necessary.
