@@ -12,11 +12,17 @@ const ItemPlaceholder = ({ item }: { item: Item }) => (
   </svg>
 )
 
+/** The icon has the grade tag of the game in its bottom right corner. */
 export const ItemIcon = ({ entry, className }: { entry: Item; className: string }) => (
-  <SmartImage
-    src={`${import.meta.env.BASE_URL}images/items/${entry.icon}.png`}
-    alt=""
-    className={`object-contain ${className}`}
-    placeholder={<ItemPlaceholder item={entry} />}
-  />
+  <span className={`item-icon block ${className}`}>
+    <SmartImage
+      src={`${import.meta.env.BASE_URL}images/items/${entry.icon}.png`}
+      alt=""
+      className="h-full w-full object-contain"
+      placeholder={<ItemPlaceholder item={entry} />}
+    />
+    <span role="img" aria-label={`Grade ${entry.grade}`} className="grade-tag">
+      {entry.grade.toUpperCase()}
+    </span>
+  </span>
 )

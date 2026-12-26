@@ -337,6 +337,28 @@
     padding: 1px;
   }
 
+  /* The tag scales with the icon: small in the list, large on the victory card. */
+  .item-icon {
+    position: relative;
+    container-type: size;
+  }
+  .grade-tag {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    min-width: 1.35em;
+    padding: 0 0.2em;
+    border: 1px solid;
+    border-color: #f2f4f6 #7f868c #7f868c #f2f4f6;
+    background: #0b0d10;
+    font-size: clamp(0.625rem, 22cqw, 1.25rem);
+    line-height: 1.25;
+    font-weight: 700;
+    text-align: center;
+    color: #fff;
+    text-shadow: none;
+  }
+
   .tile[data-result='exact'] {
     --tile: var(--color-exact);
   }

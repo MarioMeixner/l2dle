@@ -125,6 +125,10 @@ test('items: a guess, a win and separate stats', async () => {
   await start(user, 'Itemy')
   const target = getEntry(ITEM_GAME, loadGame(ITEM_GAME).answer)
   const other = ITEM_GAME.entries.find((item) => item.category !== target.category)!
+  await user.type(input(), target.name)
+  const option = screen.getAllByRole('option').find((o) => o.textContent!.endsWith(target.name))!
+  expect(within(option).getByRole('img', { name: `Grade ${target.grade}` })).toBeTruthy()
+  await user.clear(input())
   await user.type(input(), `${other.name}{Enter}`)
   await user.type(input(), `${target.name}{Enter}`)
   await wait(3000)
