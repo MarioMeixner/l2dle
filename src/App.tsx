@@ -3,9 +3,12 @@ import giranDrawing from "./assets/giran.svg";
 import { CLASS_GAME, ITEM_GAME } from "./catalogs";
 import { LoginPage } from "./components/LoginPage";
 import { MainGame } from "./components/MainGame";
+import { MusicGame } from "./components/MusicGame";
 import { PracticeGame } from "./components/PracticeGame";
+import { ServerSelect } from "./components/ServerSelect";
 import { SmartImage } from "./components/SmartImage";
 import type { Catalog, Entry } from "./game/catalog";
+import type { Mode } from "./game/modes";
 import {
   loadGame,
   loadUsername,
@@ -16,14 +19,6 @@ import {
 /** Your screenshot is on top. If the file is missing, the browser shows the drawing. */
 const SCENE = `url("${import.meta.env.BASE_URL}images/giran.webp"), url("${giranDrawing}")`;
 
-type Mode = "classes" | "items" | "practice";
-
-const MODES: { id: Mode; label: string }[] = [
-  { id: "classes", label: "Classy" },
-  { id: "items", label: "Itemy" },
-  { id: "practice", label: "Tréning" },
-];
-
 function useGame<T extends Entry>(catalog: Catalog<T>) {
   const [game, setGame] = useState(() => loadGame(catalog));
   useEffect(() => saveGame(catalog, game), [catalog, game]);
@@ -32,26 +27,55 @@ function useGame<T extends Entry>(catalog: Catalog<T>) {
 
 export function App() {
   const [username, setUsername] = useState(loadUsername);
+  const [mode, setMode] = useState<Mode>("classes");
+  const [playing, setPlaying] = useState(false);
 
   function changeUser(name: string | null) {
     saveUsername(name);
     setUsername(name);
   }
 
-  return username === null ? (
-    <LoginPage onLogin={changeUser} />
-  ) : (
-    <GamePage username={username} onLogout={() => changeUser(null)} />
+  function logout() {
+    setPlaying(false);
+    changeUser(null);
+  }
+
+  if (username === null) return <LoginPage onLogin={changeUser} />;
+  if (!playing) {
+    return (
+      <ServerSelect
+        initialMode={mode}
+        onSelect={(selected) => {
+          setMode(selected);
+          setPlaying(true);
+        }}
+        onCancel={logout}
+      />
+    );
+  }
+  return (
+    <GamePage
+      mode={mode}
+      username={username}
+      onChangeMode={() => setPlaying(false)}
+      onLogout={logout}
+    />
   );
 }
 
 interface GamePageProps {
+  mode: Mode;
   username: string;
+  onChangeMode: () => void;
   onLogout: () => void;
 }
 
-function GamePage({ username, onLogout }: GamePageProps) {
-  const [mode, setMode] = useState<Mode>("classes");
+function GamePage({
+  mode,
+  username,
+  onChangeMode,
+  onLogout,
+}: GamePageProps) {
   const [classGame, setClassGame] = useGame(CLASS_GAME);
   const [itemGame, setItemGame] = useGame(ITEM_GAME);
 
@@ -64,6 +88,13 @@ function GamePage({ username, onLogout }: GamePageProps) {
       />
       <p className="mb-4 flex items-center justify-end gap-3 text-sm [text-shadow:0_1px_2px_#000,0_0_4px_#000]">
         <span className="font-bold text-gold">{username}</span>
+        <button
+          type="button"
+          onClick={onChangeMode}
+          className="underline underline-offset-2 hover:text-gold"
+        >
+          Výber módu
+        </button>
         <button
           type="button"
           onClick={onLogout}
@@ -88,29 +119,16 @@ function GamePage({ username, onLogout }: GamePageProps) {
       <main className="window">
         <p className="window-title">
           {mode === "practice" && "Tréning"}
+          {mode === "music" && "Hudba miest"}
           {mode === "classes" && `Hádanka #${classGame.puzzle}`}
           {mode === "items" && `Hádanka #${itemGame.puzzle}`}
         </p>
         <div className="p-2 sm:p-4">
-          <nav
-            aria-label="Herný režim"
-            className="flex gap-1 border-b border-bronze px-1"
-          >
-            {MODES.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={mode === id}
-                onClick={() => setMode(id)}
-                className="tab"
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
           <p className="mx-auto max-w-xl px-2 py-5 text-center text-balance">
             {mode === "classes" && CLASS_GAME.text.intro}
             {mode === "items" && ITEM_GAME.text.intro}
+            {mode === "music" &&
+              "Vypočuj si hudbu a uhádni, v ktorom meste hrá."}
             {mode === "practice" &&
               "Uhádni náhodnú 2nd class z Lineage 2. Tréning nemení tvoje štatistiky."}
           </p>
@@ -130,6 +148,7 @@ function GamePage({ username, onLogout }: GamePageProps) {
               onChange={setItemGame}
             />
           )}
+          {mode === "music" && <MusicGame />}
           {mode === "practice" && <PracticeGame catalog={CLASS_GAME} />}
         </div>
       </main>

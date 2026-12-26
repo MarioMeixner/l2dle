@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import { cleanUsername, MAX_USERNAME } from '../game/storage'
 
-const SCREEN = { '--login-screen': `url("${import.meta.env.BASE_URL}images/login-screen.jpeg")` } as CSSProperties
+export const SCREEN = { '--login-screen': `url("${import.meta.env.BASE_URL}images/login-screen.jpeg")` } as CSSProperties
 
 /** The panel covers the ID and PWD panel that is part of the picture. */
 export function LoginPage({ onLogin }: { onLogin: (username: string) => void }) {

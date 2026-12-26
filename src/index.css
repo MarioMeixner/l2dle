@@ -86,6 +86,17 @@
     inset: 0;
     background: var(--login-screen) center / 100% 100%;
   }
+  /* Covers the panel in the picture with a mirrored copy of the forest directly above it. */
+  .login-stage::after {
+    content: '';
+    position: absolute;
+    top: 44.6%;
+    left: 38.3%;
+    width: 24.4%;
+    height: 10.8%;
+    background: var(--login-screen) 50.66% 37.9% / 409.8% 925.9%;
+    scale: 1 -1;
+  }
   @media (min-aspect-ratio: 13 / 10) {
     .login-stage::before {
       mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
@@ -93,6 +104,7 @@
   }
   .login-panel {
     position: absolute;
+    z-index: 1;
     top: 50%;
     left: 50.5%;
     translate: -50% -50%;
@@ -104,16 +116,11 @@
     width: max(24.6%, 17rem);
     min-height: max(11.2%, 7.5rem);
     padding: 1rem;
-    border: 2px solid transparent;
+    border: 2px solid #a8906f;
     border-radius: 7px;
-    /*
-     * Lighter steel at the two sides, then the brown surface, then the bronze frame.
-     * Opaque: the panel in the picture must not show through.
-     */
-    background:
-      linear-gradient(to right, #45463f, #33322d 3%, transparent 5.5%, transparent 94.5%, #33322d 97%, #45463f) padding-box,
-      linear-gradient(#2a2422, #2a2422) padding-box,
-      linear-gradient(to right, #e6d3b8, #b39c7c 6%, #a8906f 94%, #e6d3b8) border-box;
+    /* The blur hides the edges of the forest copy behind the panel. */
+    background: rgb(24 20 18 / 0.4) padding-box;
+    backdrop-filter: blur(6px);
     box-shadow:
       0 0 0 1px #17100c,
       0 2px 6px rgb(0 0 0 / 0.6);
@@ -124,7 +131,7 @@
     width: 11rem;
     padding: 0.2rem 0.5rem;
     border: 1px solid #3a3a3c;
-    background: #111;
+    background: rgb(10 10 10 / 0.6);
     box-shadow: inset 2px 2px 3px #000;
     /* A smaller font makes iOS zoom into the page. */
     font-size: 1rem;
@@ -157,6 +164,161 @@
   .login-button:disabled {
     cursor: default;
     color: rgb(230 220 184 / 0.7);
+  }
+
+  /*
+   * Mode selection in the look of the server list. The sizes use dvh, because the two windows must
+   * cover the login panel that is part of the picture. The blur hides what is left of it.
+   */
+  .server {
+    --stage: 100dvh;
+    font-size: 0.8125rem;
+    color: #dcdcdc;
+    text-shadow: 1px 1px 1px #000;
+  }
+  @media (min-aspect-ratio: 1 / 1) {
+    .server .login-stage::before {
+      mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    }
+  }
+  @media (min-aspect-ratio: 13 / 10) {
+    .server {
+      --stage: 130dvh;
+    }
+  }
+  .server-scroll {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+  .server-windows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(max(20rem, 34dvh), 100%);
+    margin: auto;
+  }
+  .server-window {
+    position: relative;
+    border: 1px solid #6d7371;
+    outline: 1px solid #000;
+    background: rgb(17 19 20 / 0.8);
+    backdrop-filter: blur(16px);
+    padding: 0.5rem 0.4rem;
+  }
+  .server-list-window {
+    display: flex;
+    flex-direction: column;
+    min-height: max(39dvh, 17rem);
+  }
+  .server-list {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .server-row {
+    display: grid;
+    grid-template-columns: 2.1rem 1fr 3.8rem 3.1rem 3.1rem;
+    align-items: center;
+    height: 1.5rem;
+  }
+  .server-row > span {
+    padding-left: 0.6rem;
+  }
+  .server-head > span {
+    height: 1.25rem;
+    border: 1px solid #8d8f8c;
+    background: linear-gradient(#1d2333, #0c0f1a);
+    padding: 0;
+    text-align: center;
+    line-height: 1.1rem;
+  }
+  .server-rows {
+    position: relative;
+    flex: 1;
+    background: repeating-linear-gradient(rgb(0 0 0 / 0.5) 0 1.5rem, rgb(75 78 80 / 0.4) 1.5rem 3rem);
+  }
+  label.server-row {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+  }
+  label.server-row:hover {
+    background: rgb(62 92 150 / 0.35);
+  }
+  label.server-row:has(:checked) {
+    background: linear-gradient(to right, #3f5f9c 80%, transparent 93%);
+  }
+  label.server-row:has(:focus-visible) {
+    outline: 1px solid #a9bfe8;
+    outline-offset: -1px;
+  }
+  .server-light {
+    color: #8fb0dc;
+  }
+  .server-arrow {
+    position: absolute;
+    right: 0.1rem;
+    width: 0.9rem;
+    border: 1px solid #a5a7a5;
+    background: #15171a;
+    color: #d5d5d5;
+  }
+  .server-arrow-up {
+    top: 1.7rem;
+  }
+  .server-arrow-down {
+    bottom: 0.2rem;
+    rotate: 180deg;
+  }
+  .server-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.8rem 0 0.3rem;
+  }
+  .server-button {
+    width: 4.7rem;
+    height: 1.5rem;
+    border: 1px solid;
+    border-color: #b9b08c #7d775f #6a6550 #b9b08c;
+    background: linear-gradient(#101a3a, #0a1024 45%, #1a2a55);
+    box-shadow: inset 0 0 0 1px #000;
+    text-shadow: inherit;
+  }
+  .server-button:hover {
+    filter: brightness(1.4);
+  }
+  .server-button:active {
+    background: #080d1d;
+  }
+  .server-help {
+    min-height: max(24dvh, 11rem);
+  }
+  .server-help h2 {
+    padding-bottom: 0.35rem;
+    text-align: center;
+  }
+  .server-help ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-right: 1.5rem;
+    border-block: 1px solid #c9c9c9;
+    padding-bottom: 0.3rem;
+  }
+  .server-help li button {
+    color: #7fa6ee;
+    text-decoration: underline;
+    text-shadow: inherit;
+  }
+  .server-help .server-arrow {
+    right: 0.4rem;
+  }
+  .server-help .server-arrow-up {
+    top: 0.4rem;
   }
 
   .window {
@@ -202,8 +364,7 @@
       inset 0 2px 5px rgb(0 0 0 / 0.8);
   }
 
-  .button,
-  .tab {
+  .button {
     border: 1px solid #000;
     border-radius: 2px;
     background: linear-gradient(#6a6250, #453f33 48%, #2f2a22 52%, #3f392e);
@@ -216,23 +377,11 @@
     min-height: 2.5rem;
     padding: 0.4rem 1.25rem;
   }
-  .button:hover,
-  .tab:hover {
+  .button:hover {
     filter: brightness(1.2);
   }
   .button:active {
     background: linear-gradient(#2a261f, #3a352b);
-  }
-  .tab {
-    min-height: 2.25rem;
-    padding: 0.3rem clamp(0.4rem, 3vw, 1.4rem);
-    border-bottom: 0;
-    border-radius: 3px 3px 0 0;
-  }
-  .tab[aria-pressed='false'] {
-    background: linear-gradient(#35312a, #1d1a16);
-    box-shadow: inset 0 1px 0 rgb(185 164 127 / 0.3);
-    color: var(--color-label);
   }
 
   .slot {

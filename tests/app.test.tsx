@@ -24,11 +24,17 @@ afterEach(() => {
 
 const setup = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
 const input = () => screen.getByRole('combobox')
+/** Selects a mode in the server list. */
+async function start(user: ReturnType<typeof setup>, mode = 'Classy') {
+  await user.click(screen.getByRole('radio', { name: mode }))
+  await user.click(screen.getByRole('button', { name: 'OK' }))
+}
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
 
 test('main game: keyboard guess, win, streak and reload', async () => {
   const user = setup()
   const view = render(<App />)
+  await start(user)
 
   await user.type(input(), `${wrong.name}{Enter}`)
   expect(within(screen.getByRole('region', { name: 'Tvoje tipy' })).getAllByRole('listitem')).toHaveLength(1)
@@ -38,6 +44,7 @@ test('main game: keyboard guess, win, streak and reload', async () => {
 
   view.unmount()
   render(<App />)
+  await start(user)
   expect(loadGame(CLASS_GAME).guesses).toEqual([wrong.slug])
   expect(screen.getByRole('region', { name: 'Tvoje tipy' })).toBeTruthy()
 
@@ -54,6 +61,7 @@ test('main game: keyboard guess, win, streak and reload', async () => {
 
   cleanup()
   render(<App />)
+  await start(user)
   expect(screen.getByText('uhádnuté na 2. pokus')).toBeTruthy()
   expect(loadStats(CLASS_GAME).solved).toBe(1)
 })
@@ -61,6 +69,7 @@ test('main game: keyboard guess, win, streak and reload', async () => {
 test('arrow keys select an option and Escape closes the list', async () => {
   const user = setup()
   render(<App />)
+  await start(user)
   await user.click(input())
   await user.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}')
   expect(screen.getByRole('option', { selected: true }).textContent).toContain('Bishop')
@@ -71,7 +80,7 @@ test('arrow keys select an option and Escape closes the list', async () => {
 test('practice win does not change the stats or the main game', async () => {
   const user = setup()
   render(<App />)
-  await user.click(screen.getByRole('button', { name: 'Tréning' }))
+  await start(user, 'Tréning')
   const target = getClass(loadPractice(CLASS_GAME)!.answer)
   await user.type(input(), `${target.name}{Enter}`)
   await wait(3000)
@@ -86,6 +95,7 @@ test('practice win does not change the stats or the main game', async () => {
 test('the next puzzle starts at once, without a daily limit', async () => {
   const user = setup()
   render(<App />)
+  await start(user)
   for (const puzzle of [1, 2, 3]) {
     expect(screen.getByText(`Hádanka #${puzzle}`)).toBeTruthy()
     await user.type(input(), `${getClass(puzzleSlug(CLASS_GAME.slugs, puzzle)).name}{Enter}`)
@@ -99,7 +109,7 @@ test('the next puzzle starts at once, without a daily limit', async () => {
 test('items: a guess, a win and separate stats', async () => {
   const user = setup()
   render(<App />)
-  await user.click(screen.getByRole('button', { name: 'Itemy' }))
+  await start(user, 'Itemy')
   const target = getEntry(ITEM_GAME, puzzleSlug(ITEM_GAME.slugs, 1))
   const other = ITEM_GAME.entries.find((item) => item.category !== target.category)!
   await user.type(input(), `${other.name}{Enter}`)
@@ -123,19 +133,42 @@ test('login: the name is necessary, stays after a reload, and logout keeps the p
 
   await user.type(field, 'Tester {Enter}')
   expect(loadUsername()).toBe('Tester')
+  await start(user)
   await user.type(input(), `${wrong.name}{Enter}`)
 
   view.unmount()
   render(<App />)
+  await start(user)
   expect(screen.getByText('Tester')).toBeTruthy()
 
   await user.click(screen.getByRole('button', { name: 'Odhlásiť sa' }))
   expect(loadUsername()).toBeNull()
   await user.type(screen.getByRole('textbox', { name: 'ID' }), 'Druhy{Enter}')
+  await start(user)
   expect(screen.queryByRole('region', { name: 'Tvoje tipy' })).toBeNull()
 
   await user.click(screen.getByRole('button', { name: 'Odhlásiť sa' }))
   await user.type(screen.getByRole('textbox', { name: 'ID' }), 'tester{Enter}')
+  await start(user)
   expect(screen.getByRole('region', { name: 'Tvoje tipy' })).toBeTruthy()
   expect(loadGame(CLASS_GAME).guesses).toEqual([wrong.slug])
+})
+
+test('server list: decoration does nothing, Enter starts the mode, Cancel opens the login page', async () => {
+  const user = setup()
+  render(<App />)
+  for (const name of ['Quality', 'Server Concepts', 'Server Number', 'Server Status']) {
+    await user.click(screen.getByRole('button', { name }))
+    expect(screen.getAllByRole('radio')).toHaveLength(4)
+  }
+
+  await user.click(screen.getByRole('radio', { name: 'Itemy' }))
+  await user.keyboard('{Enter}')
+  expect(screen.getByText(ITEM_GAME.text.intro)).toBeTruthy()
+
+  await user.click(screen.getByRole('button', { name: 'Výber módu' }))
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Itemy' }).checked).toBe(true)
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(screen.getByRole('textbox', { name: 'ID' })).toBeTruthy()
+  expect(loadUsername()).toBeNull()
 })

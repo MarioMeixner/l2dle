@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'vitest'
 import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
+import { loadMusic, saveMusic } from '../src/game/music'
 import { EMPTY_STATS } from '../src/game/stats'
 import { loadGame, loadPractice, loadStats, loadUsername, saveGame, savePractice, saveStats, saveUsername } from '../src/game/storage'
 
@@ -15,6 +16,7 @@ function saveAll() {
   saveGame(ITEM_GAME, { puzzle: 7, guesses: [] })
   savePractice(CLASS_GAME, { answer: 'tyrant', guesses: [] })
   saveStats(CLASS_GAME, stats)
+  saveMusic({ answer: 'giran', guesses: ['dion'] })
 }
 
 function expectAll() {
@@ -22,6 +24,7 @@ function expectAll() {
   expect(loadGame(ITEM_GAME).puzzle).toBe(7)
   expect(loadPractice(CLASS_GAME)?.answer).toBe('tyrant')
   expect(loadStats(CLASS_GAME)).toEqual(stats)
+  expect(loadMusic()).toEqual({ answer: 'giran', guesses: ['dion'] })
 }
 
 function expectNothing() {
@@ -29,6 +32,7 @@ function expectNothing() {
   expect(loadGame(ITEM_GAME).puzzle).toBe(1)
   expect(loadPractice(CLASS_GAME)).toBeNull()
   expect(loadStats(CLASS_GAME)).toEqual(EMPTY_STATS)
+  expect(loadMusic()).toBeNull()
 }
 
 test('only the first player gets the shared progress', () => {
