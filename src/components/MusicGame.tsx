@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { findTown, TOWNS } from '../data/towns'
 import { musicSource, TRACKS, type Tracks } from '../game/music'
 import { puzzleNumber, utcHour } from '../game/puzzle'
@@ -78,9 +78,10 @@ interface RoundProps {
   autoPlay: boolean
   onGuess: (slug: string) => void
   onNext: () => void
+  children?: ReactNode
 }
 
-function Round({ src, game, autoPlay, onGuess, onNext }: RoundProps) {
+function Round({ src, game, autoPlay, onGuess, onNext, children }: RoundProps) {
   const { answer, guesses } = game
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [last, setLast] = useState<string | null>(null)
@@ -103,6 +104,7 @@ function Round({ src, game, autoPlay, onGuess, onNext }: RoundProps) {
           headingRef={headingRef}
         >
           <NextPuzzle hour={game.hour} label="Hrať ďalšiu hudbu" onNext={onNext} />
+          {children}
         </VictoryCard>
       )}
       <p role="status" className="min-h-6 text-center">
@@ -146,9 +148,11 @@ function Round({ src, game, autoPlay, onGuess, onNext }: RoundProps) {
 interface Props {
   tracks?: Tracks
   onWin?: (guesses: number) => void
+  /** Content at the end of the victory card. */
+  children?: ReactNode
 }
 
-export function MusicGame({ tracks = TRACKS, onWin }: Props) {
+export function MusicGame({ tracks = TRACKS, onWin, children }: Props) {
   const source = useMemo(() => musicSource(tracks), [tracks])
   const [game, setGame] = useGame(source, (guess, answer) => guess === answer)
   const [startedPuzzle, setStartedPuzzle] = useState<number | null>(null)
@@ -181,6 +185,8 @@ export function MusicGame({ tracks = TRACKS, onWin }: Props) {
         setGame(next)
         setStartedPuzzle(next.puzzle)
       }}
-    />
+    >
+      {children}
+    </Round>
   )
 }

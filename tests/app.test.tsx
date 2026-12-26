@@ -4,9 +4,12 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../src/App'
 import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
 import { getClass } from '../src/data/classes'
+import { findTown } from '../src/data/towns'
+import { musicSource } from '../src/game/music'
+import { loadScores } from '../src/game/scores'
 import { getEntry } from '../src/game/catalog'
 import { puzzleNumber, utcHour } from '../src/game/puzzle'
-import { loadGame, loadPractice, loadStats, loadUsername, newGame, saveUsername } from '../src/game/storage'
+import { loadGame, loadPractice, loadStats, loadUsername, newGame, saveGame, saveUsername } from '../src/game/storage'
 
 const NOON = Date.UTC(2027, 0, 10, 12)
 const PUZZLE = puzzleNumber(utcHour(NOON))
@@ -215,4 +218,33 @@ test('all players get the same puzzle, and a new hour replaces a puzzle that is 
   await user.type(screen.getByRole('textbox', { name: 'ID' }), 'mdfk{Enter}')
   await start(user)
   expect(loadGame(CLASS_GAME)).toEqual(next)
+})
+
+test('after a win, the button opens the next mode that is not solved in this hour', async () => {
+  const user = setup()
+  const nextMode = () => screen.queryByRole('button', { name: /^Ďalší mód/ })
+  // The items have a win from the previous hour, so their new puzzle is not solved.
+  const old = newGame(ITEM_GAME, utcHour(NOON) - 1)
+  saveGame(ITEM_GAME, { ...old, guesses: [old.answer], hour: utcHour(NOON) - 1 })
+  render(<App />)
+  await start(user)
+  expect(nextMode()).toBeNull()
+  await user.type(input(), `${answer.name}{Enter}`)
+  await wait(3000)
+  const share = screen.getByRole('button', { name: 'Zdieľať výsledok' })
+  expect(nextMode()!.textContent).toBe('Ďalší mód: Itemy')
+  expect(share.compareDocumentPosition(nextMode()!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+
+  await user.click(nextMode()!)
+  expect(loadGame(ITEM_GAME)).toEqual(newGame(ITEM_GAME))
+  expect(loadScores('items')).toEqual([])
+  await user.type(input(), `${getEntry(ITEM_GAME, loadGame(ITEM_GAME).answer).name}{Enter}`)
+  await wait(3000)
+  await user.click(screen.getByRole('button', { name: 'Ďalší mód: Hudba' }))
+  await user.click(screen.getByRole('button', { name: findTown(loadGame(musicSource()).answer)!.name }))
+  expect(screen.getByRole('timer')).toBeTruthy()
+  expect(nextMode()).toBeNull()
+
+  await nextHour()
+  expect(nextMode()!.textContent).toBe('Ďalší mód: Classy')
 })

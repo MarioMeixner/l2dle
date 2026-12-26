@@ -118,6 +118,7 @@ Floran and Schuttgart are not in the quiz.
 - A test makes sure that no two classes have the same attribute combination.
 - All players have the same puzzle in the same UTC hour. The browser calculates the answer from the hour, so no server is necessary. "Tréning" is different: its answers are random for each player.
 - A new puzzle starts at the start of each hour. A puzzle that is not solved then ends, and its guesses are gone.
+- After a win, a button opens the next mode that the player did not solve in this hour. "Tréning" is not included.
 - Each mode permits one win in each hour. The limit is only in the browser.
 - Each answer occurs one time in each cycle. The same answer does not occur two times in a row.
 - If you add, remove or move an entry in the data, the answers change. Players with an old version of the page then have a different puzzle until they reload it.

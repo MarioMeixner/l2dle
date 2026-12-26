@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { isWin, type Catalog, type Entry } from '../game/catalog'
 import { puzzleNumber, utcDay, utcHour } from '../game/puzzle'
 import { shareText } from '../game/share'
@@ -47,10 +47,12 @@ interface Props<T extends Entry> {
   game: GameState
   onChange: (game: GameState) => void
   onWin: (guesses: number) => void
+  /** Content below the share button. */
+  children?: ReactNode
 }
 
 /** Mount with `key={game.puzzle}`, so that each puzzle starts with a clean state. */
-export function MainGame<T extends Entry>({ catalog, game, onChange, onWin }: Props<T>) {
+export function MainGame<T extends Entry>({ catalog, game, onChange, onWin, children }: Props<T>) {
   const { puzzle, answer, guesses } = game
   const [stats, setStats] = useState(() => loadStats(catalog))
 
@@ -91,6 +93,7 @@ export function MainGame<T extends Entry>({ catalog, game, onChange, onWin }: Pr
         onNext={() => onChange(newGame(catalog))}
       />
       <ShareButton text={shareText(catalog, puzzle, guesses, answer, location.origin + location.pathname)} />
+      {children}
     </Game>
   )
 }

@@ -10,8 +10,9 @@ import { Scoreboard } from "./components/Scoreboard";
 import { ServerSelect } from "./components/ServerSelect";
 import { SmartImage } from "./components/SmartImage";
 import { isWin } from "./game/catalog";
-import type { Mode } from "./game/modes";
-import { recordScore } from "./game/scores";
+import { MODES, type Mode } from "./game/modes";
+import { nextUnsolvedMode, startCurrentPuzzle } from "./game/nextMode";
+import { recordScore, type ScoreMode } from "./game/scores";
 import { loadUsername, saveUsername } from "./game/storage";
 import { useGame } from "./game/useGame";
 
@@ -55,9 +56,16 @@ export function App() {
   }
   return (
     <GamePage
+      // Each mode starts with a clean state. Without the key, a win would also count in the next mode.
+      key={mode}
       mode={mode}
       username={username}
       onChangeMode={() => setPlaying(false)}
+      onNextMode={(next) => {
+        startCurrentPuzzle(next);
+        setMode(next);
+        window.scrollTo?.({ top: 0 });
+      }}
       onLogout={logout}
     />
   );
@@ -67,10 +75,17 @@ interface GamePageProps {
   mode: Mode;
   username: string;
   onChangeMode: () => void;
+  onNextMode: (mode: ScoreMode) => void;
   onLogout: () => void;
 }
 
-function GamePage({ mode, username, onChangeMode, onLogout }: GamePageProps) {
+function GamePage({
+  mode,
+  username,
+  onChangeMode,
+  onNextMode,
+  onLogout,
+}: GamePageProps) {
   const [classGame, setClassGame] = useGame(CLASS_GAME, (guess, answer) =>
     isWin(CLASS_GAME, guess, answer),
   );
@@ -84,6 +99,19 @@ function GamePage({ mode, username, onChangeMode, onLogout }: GamePageProps) {
     recordScore(mode, username, guesses);
     setWin({ guesses });
   }
+
+  const nextMode = mode === "practice" ? null : nextUnsolvedMode(mode);
+  const nextModeButton = nextMode && (
+    <div>
+      <button
+        type="button"
+        className="button"
+        onClick={() => onNextMode(nextMode)}
+      >
+        Ďalší mód: {MODES.find(({ id }) => id === nextMode)?.label}
+      </button>
+    </div>
+  );
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-2 py-5 sm:px-4 sm:py-8">
@@ -152,7 +180,9 @@ function GamePage({ mode, username, onChangeMode, onLogout }: GamePageProps) {
               game={classGame}
               onChange={setClassGame}
               onWin={onWin}
-            />
+            >
+              {nextModeButton}
+            </MainGame>
           )}
           {mode === "items" && (
             <MainGame
@@ -161,9 +191,13 @@ function GamePage({ mode, username, onChangeMode, onLogout }: GamePageProps) {
               game={itemGame}
               onChange={setItemGame}
               onWin={onWin}
-            />
+            >
+              {nextModeButton}
+            </MainGame>
           )}
-          {mode === "music" && <MusicGame onWin={onWin} />}
+          {mode === "music" && (
+            <MusicGame onWin={onWin}>{nextModeButton}</MusicGame>
+          )}
           {mode === "practice" && <PracticeGame catalog={CLASS_GAME} />}
         </div>
       </main>
