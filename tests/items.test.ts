@@ -8,8 +8,8 @@ const compare = (guess: string, answer: string) =>
   compareItems(findItem(guess)!, findItem(answer)!).map(({ result, hint }) => hint ?? result)
 
 test('the items have unique names, valid stats and all grades in each category', () => {
-  expect(ITEMS).toHaveLength(657)
-  expect(new Set(ITEMS.map((item) => item.slug)).size).toBe(657)
+  expect(ITEMS).toHaveLength(183)
+  expect(new Set(ITEMS.map((item) => item.slug)).size).toBe(183)
   expect(ITEMS.filter((item) => !(item.stat > 0 && item.weight >= 0))).toEqual([])
   for (const category of ['Weapon', 'Armor', 'Jewelry']) {
     const grades = new Set(ITEMS.filter((item) => item.category === category).map((item) => item.grade))
@@ -23,9 +23,9 @@ test('each item has an icon file', () => {
 })
 
 test('the arrows show the direction of the answer', () => {
-  // Draconic Bow: S grade, P. Atk 581. Short Bow: No grade, P. Atk 16.
-  expect(compare('short-bow', 'draconic-bow')).toEqual(['exact', 'exact', 'exact', 'higher', 'higher', 'lower'])
-  expect(compare('draconic-bow', 'short-bow').slice(3)).toEqual(['lower', 'lower', 'higher'])
+  // Draconic Bow: S grade, P. Atk 581. Composition Bow: No grade, P. Atk 64.
+  expect(compare('composition-bow', 'draconic-bow')).toEqual(['exact', 'exact', 'exact', 'higher', 'higher', 'lower'])
+  expect(compare('draconic-bow', 'composition-bow').slice(3)).toEqual(['lower', 'lower', 'higher'])
 })
 
 test('different stats have no arrow', () => {
@@ -33,6 +33,6 @@ test('different stats have no arrow', () => {
 })
 
 test('an item with the same attributes also wins', () => {
-  expect(isWin(ITEM_GAME, 'katana', 'shamshir')).toBe(true)
-  expect(isWin(ITEM_GAME, 'katana', 'draconic-bow')).toBe(false)
+  expect(isWin(ITEM_GAME, 'square-shield', 'plate-shield')).toBe(true)
+  expect(isWin(ITEM_GAME, 'square-shield', 'draconic-bow')).toBe(false)
 })

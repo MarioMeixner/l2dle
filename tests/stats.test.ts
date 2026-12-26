@@ -54,8 +54,8 @@ test('damaged storage does not break the game', () => {
 
 test('classes and items have separate progress', () => {
   localStorage.setItem('l2dle:daily', '{"day":20813,"guesses":["tyrant"]}')
-  saveGame(ITEM_GAME, { puzzle: 4, guesses: ['katana', 'tyrant'] })
-  expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 4, guesses: ['katana'] })
+  saveGame(ITEM_GAME, { puzzle: 4, guesses: ['draconic-bow', 'tyrant'] })
+  expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 4, guesses: ['draconic-bow'] })
   expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 2, guesses: ['tyrant'] })
   localStorage.removeItem('l2dle:items:game')
   expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 1, guesses: [] })
