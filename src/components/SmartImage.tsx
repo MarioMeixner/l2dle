@@ -8,12 +8,10 @@ interface Props {
   alt: string
   className?: string
   placeholder: ReactNode
-  /** Runs when the image or its placeholder is on the screen. */
-  onReady?: () => void
 }
 
 /** Shows the image file, or the SVG placeholder when the file is missing. */
-export function SmartImage({ src, alt, className, placeholder, onReady }: Props) {
+export function SmartImage({ src, alt, className, placeholder }: Props) {
   const [failedSrc, setFailedSrc] = useState(missing.has(src) ? src : null)
 
   if (failedSrc === src) {
@@ -28,11 +26,9 @@ export function SmartImage({ src, alt, className, placeholder, onReady }: Props)
       src={src}
       alt={alt}
       className={`block ${className ?? ''}`}
-      onLoad={onReady}
       onError={() => {
         missing.add(src)
         setFailedSrc(src)
-        onReady?.()
       }}
     />
   )

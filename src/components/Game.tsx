@@ -19,7 +19,7 @@ interface Props<T extends Entry> {
 }
 
 export function Game<T extends Entry>({ catalog, answerSlug, guesses, onGuess, children }: Props<T>) {
-  const { Card } = catalog
+  const { Card, Icon } = catalog
   const answer = getEntry(catalog, answerSlug)
   const winner = guesses.find((slug) => isWin(catalog, slug, answerSlug))
   const solved = winner !== undefined
@@ -56,10 +56,18 @@ export function Game<T extends Entry>({ catalog, answerSlug, guesses, onGuess, c
       {revealed ? (
         <section
           aria-labelledby="victory-title"
-          className="window mx-auto grid w-full max-w-2xl sm:grid-cols-2"
+          className={`window mx-auto grid w-full ${Card ? 'max-w-2xl sm:grid-cols-2' : 'max-w-md'}`}
         >
-          <Card entry={answer} />
+          {Card && <Card entry={answer} />}
           <div className="flex flex-col justify-center gap-5 p-5 text-center sm:p-6">
+            {!Card && (
+              <div className="relative mx-auto mt-2 size-24">
+                <div className="logo-halo halo-reveal absolute -inset-1/4 rounded-full [animation-delay:0ms]" />
+                <div className="logo logo-reveal relative h-full w-full [animation-delay:0ms]">
+                  <Icon entry={answer} className="h-full w-full" />
+                </div>
+              </div>
+            )}
             <div>
               <h2 id="victory-title" ref={headingRef} tabIndex={-1} className="font-display text-3xl leading-tight text-balance text-gold outline-none [text-shadow:0_2px_3px_#000]">
                 {answer.name}

@@ -44,10 +44,10 @@ interface RowProps<T extends Entry> {
 function GuessRow<T extends Entry>({ catalog, guess, answer, animate }: RowProps<T>) {
   const { Icon } = catalog
   return (
-    <li className={`grid grid-cols-3 gap-1.5 ${COLUMNS}`}>
+    <li className={`board-row grid grid-cols-3 gap-1 p-1.5 ${COLUMNS}`}>
       <div className="col-span-3 flex items-center gap-3 md:col-span-1">
         <Icon entry={guess} className="slot size-10 shrink-0" />
-        <span className="leading-tight font-bold text-gold">{guess.name}</span>
+        <span className="leading-tight font-bold">{guess.name}</span>
       </div>
       {catalog.compare(guess, answer).map(({ label, value, result, hint }, index) => (
         <div
@@ -80,16 +80,14 @@ interface Props<T extends Entry> {
 export function GuessBoard<T extends Entry>({ catalog, guesses, answer, animatedSlug }: Props<T>) {
   if (!guesses.length) return null
   return (
-    <section aria-label="Tvoje tipy" className="well p-2 sm:p-3">
-      <div aria-hidden="true" className={`mb-3 hidden gap-1.5 border-b border-row pb-2 text-sm text-label md:grid ${COLUMNS}`}>
+    <section aria-label="Tvoje tipy" className="well">
+      <div aria-hidden="true" className={`board-head hidden text-sm md:grid ${COLUMNS}`}>
         <span>{catalog.text.column}</span>
         {catalog.columns.map((label) => (
-          <span key={label} className="text-center">
-            {label}
-          </span>
+          <span key={label}>{label}</span>
         ))}
       </div>
-      <ol reversed className="flex flex-col gap-5 md:gap-2.5">
+      <ol reversed className="flex flex-col">
         {guesses.toReversed().map((slug) => (
           <GuessRow key={slug} catalog={catalog} guess={getEntry(catalog, slug)} answer={answer} animate={slug === animatedSlug} />
         ))}

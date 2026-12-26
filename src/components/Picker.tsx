@@ -90,7 +90,7 @@ export function Picker<T extends Entry>({ catalog, guesses, disabled, onPick }: 
           aria-label={text.list}
           // Keep the focus in the input when the user touches the list.
           onMouseDown={(event) => event.preventDefault()}
-          className="window absolute inset-x-0 top-full z-20 mt-1.5 max-h-80 overflow-y-auto bg-ink"
+          className="window absolute inset-x-0 top-full z-20 mt-1.5 max-h-80 overflow-y-auto bg-ink p-0"
         >
           {options.map((entry, index) => (
             <li
@@ -100,7 +100,7 @@ export function Picker<T extends Entry>({ catalog, guesses, disabled, onPick }: 
               aria-selected={index === active}
               onMouseMove={() => index !== active && setActive(index)}
               onClick={() => pick(entry)}
-              className="flex cursor-pointer items-center gap-3 px-2 py-1.5 aria-selected:bg-row aria-selected:text-gold"
+              className="option flex cursor-pointer items-center gap-3 px-2 py-1"
             >
               <Icon entry={entry} className="slot size-9 shrink-0" />
               {entry.name}

@@ -29,7 +29,8 @@ export interface Catalog<T extends Entry = Entry> {
   results: readonly Result[]
   compare: (guess: T, answer: T) => Tile[]
   Icon: ComponentType<{ entry: T; className: string }>
-  Card: ComponentType<{ entry: T }>
+  /** Large picture for the victory card. Without it, the card shows the icon above the name. */
+  Card?: ComponentType<{ entry: T }>
   text: {
     share: string
     intro: string

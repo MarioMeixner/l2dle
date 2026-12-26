@@ -1,4 +1,3 @@
-import { CharacterCard } from './components/CharacterCard'
 import { ClassIcon } from './components/ClassIcon'
 import { ItemCard, ItemIcon } from './components/ItemIcon'
 import { CLASSES } from './data/classes'
@@ -17,7 +16,6 @@ export const CLASS_GAME = createCatalog({
     return ATTRIBUTES.map(({ key, label }, i) => ({ label, value: valueText(guess[key]), result: results[i]! }))
   },
   Icon: ClassIcon,
-  Card: CharacterCard,
   text: {
     share: 'L2dle',
     intro: 'Uhádni druhý prestup z Lineage 2.',

@@ -29,20 +29,6 @@ File: `public/images/logo-l2.png`. It replaces "L2" in the title. Use a transpar
 
 File: `public/images/giran.webp`. Use a landscape screenshot of Giran, for example 1920 × 1080 px. The game window covers the center, so the left and right sides are the most visible. Without the file, the page shows the drawing `src/assets/giran.svg`.
 
-### Characters (9 files)
-
-Folder: `public/images/characters/`. A portrait format is best, for example 900 × 1200 px. The game does not crop the image.
-
-- `human-fighter.webp`
-- `human-mystic.webp`
-- `elf-fighter.webp`
-- `elf-mystic.webp`
-- `dark-elf-fighter.webp`
-- `dark-elf-mystic.webp`
-- `orc-fighter.webp`
-- `orc-mystic.webp`
-- `dwarf-fighter.webp`
-
 ### Class logos (31 files)
 
 Folder: `public/images/classes/`. Use a square image with a transparent background, for example 256 × 256 px.
@@ -107,20 +93,6 @@ The quiz plays only the tracks that have a file, so you can start with some of t
 - `goddard-schuttgart.mp3`
 
 Goddard and Schuttgart share one track, and the quiz accepts the two towns. If your files are different, change the `track` values in `src/data/towns.ts`.
-
-## Logo position on the victory card
-
-The file `src/config/victoryCard.ts` has one entry for each character image:
-
-- `x`: center of the logo, in % of the image width. Use the center of the head.
-- `y`: center of the logo, in % of the image height. Use the neck or the chest, below the head.
-- `size`: width of the logo, in % of the image width.
-
-The current values fit the placeholders. When you add the real images:
-
-1. Run `npm run dev`.
-2. Open http://localhost:5173/?preview=cards to see all 9 cards. This page is not in the production build.
-3. Change the values in the config. The page updates when you save.
 
 ## Data
 

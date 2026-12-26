@@ -36,7 +36,7 @@ export function LoginPage({ onLogin }: { onLogin: (username: string) => void }) 
               className="login-field"
             />
           </label>
-          <button type="submit" disabled={!username} className="login-button">
+          <button type="submit" disabled={!username} className="server-button">
             Log In
           </button>
         </form>

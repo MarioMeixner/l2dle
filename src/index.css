@@ -1,17 +1,14 @@
 @import 'tailwindcss';
 
 /*
- * Look of the Interlude interface: dark windows with bronze frames above the game world,
- * item slots, glossy tiles and small Tahoma text. Drawn in CSS, without game textures.
+ * Look of the Interlude server list: dark, translucent windows with thin gray frames above the
+ * game world, blue headers and buttons, striped rows and small Tahoma text. Drawn in CSS, without game textures.
  */
 @theme {
-  --color-ink: #12110f;
-  --color-well: #0a0a09;
-  --color-bronze: #8a7b5c;
-  --color-label: #b9a47f;
-  --color-text: #e4decf;
+  --color-ink: #15181a;
+  --color-label: #aab4bd;
+  --color-text: #dcdcdc;
   --color-gold: #ffd968;
-  --color-row: #3d3727;
   --color-exact: #2c6a2c;
   --color-partial: #9a5410;
   --color-wrong: #8a2222;
@@ -27,7 +24,7 @@
   body {
     min-height: 100dvh;
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     line-height: 1.45;
     color: var(--color-text);
   }
@@ -35,7 +32,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid #a9bfe8;
     outline-offset: 1px;
   }
 }
@@ -65,6 +62,9 @@
     position: relative;
     height: 100dvh;
     overflow: hidden;
+    font-size: 0.8125rem;
+    color: #dcdcdc;
+    text-shadow: 1px 1px 1px #000;
   }
   .login::before {
     content: '';
@@ -116,16 +116,6 @@
     width: max(24.6%, 17rem);
     min-height: max(11.2%, 7.5rem);
     padding: 1rem;
-    border: 2px solid #a8906f;
-    border-radius: 7px;
-    /* The blur hides the edges of the forest copy behind the panel. */
-    background: rgb(24 20 18 / 0.4) padding-box;
-    backdrop-filter: blur(6px);
-    box-shadow:
-      0 0 0 1px #17100c,
-      0 2px 6px rgb(0 0 0 / 0.6);
-    color: #dcdad6;
-    text-shadow: 1px 1px 1px #000;
   }
   .login-field {
     width: 11rem;
@@ -137,33 +127,8 @@
     font-size: 1rem;
   }
   .login-field:focus-visible {
-    border-color: #b39c7c;
+    border-color: #a9bfe8;
     outline: none;
-  }
-  .login-button {
-    min-width: 8.5rem;
-    min-height: 2rem;
-    border: 1px solid;
-    border-color: #7d7566 #6a5a48 #5c4c3c;
-    border-radius: 2px;
-    background: linear-gradient(#514a3c, #3d3527 45%, #29221a 58%, #4a3722);
-    box-shadow:
-      inset 1px 0 0 rgb(230 215 190 / 0.22),
-      inset -1px 0 0 rgb(230 215 190 / 0.22),
-      0 1px 2px #000;
-    font-size: 0.875rem;
-    color: #e6dcb8;
-    text-shadow: 1px 1px 1px #000;
-  }
-  .login-button:hover:enabled {
-    filter: brightness(1.25);
-  }
-  .login-button:active:enabled {
-    background: linear-gradient(#29221a, #3d3527);
-  }
-  .login-button:disabled {
-    cursor: default;
-    color: rgb(230 220 184 / 0.7);
   }
 
   /*
@@ -172,9 +137,6 @@
    */
   .server {
     --stage: 100dvh;
-    font-size: 0.8125rem;
-    color: #dcdcdc;
-    text-shadow: 1px 1px 1px #000;
   }
   @media (min-aspect-ratio: 1 / 1) {
     .server .login-stage::before {
@@ -202,11 +164,16 @@
   }
   .server-window {
     position: relative;
+    padding: 0.5rem 0.4rem;
+  }
+  /* The login form, the server list and the puzzle have the same window. */
+  .login-panel,
+  .server-window,
+  .window {
     border: 1px solid #6d7371;
     outline: 1px solid #000;
     background: rgb(17 19 20 / 0.8);
     backdrop-filter: blur(16px);
-    padding: 0.5rem 0.4rem;
   }
   .server-list-window {
     display: flex;
@@ -228,12 +195,16 @@
   .server-row > span {
     padding-left: 0.6rem;
   }
-  .server-head > span {
-    height: 1.25rem;
+  .server-head > span,
+  .window-title,
+  .board-head > span {
     border: 1px solid #8d8f8c;
     background: linear-gradient(#1d2333, #0c0f1a);
-    padding: 0;
     text-align: center;
+  }
+  .server-head > span {
+    height: 1.25rem;
+    padding: 0;
     line-height: 1.1rem;
   }
   .server-rows {
@@ -249,7 +220,8 @@
   label.server-row:hover {
     background: rgb(62 92 150 / 0.35);
   }
-  label.server-row:has(:checked) {
+  label.server-row:has(:checked),
+  .option.option[aria-selected='true'] {
     background: linear-gradient(to right, #3f5f9c 80%, transparent 93%);
   }
   label.server-row:has(:focus-visible) {
@@ -283,17 +255,31 @@
   .server-button {
     width: 4.7rem;
     height: 1.5rem;
+  }
+  .button {
+    min-width: 11rem;
+    min-height: 2.25rem;
+    padding: 0.35rem 1.25rem;
+  }
+  .server-button,
+  .button {
     border: 1px solid;
     border-color: #b9b08c #7d775f #6a6550 #b9b08c;
     background: linear-gradient(#101a3a, #0a1024 45%, #1a2a55);
     box-shadow: inset 0 0 0 1px #000;
     text-shadow: inherit;
   }
-  .server-button:hover {
+  .server-button:hover:enabled,
+  .button:hover:enabled {
     filter: brightness(1.4);
   }
-  .server-button:active {
+  .server-button:active:enabled,
+  .button:active:enabled {
     background: #080d1d;
+  }
+  .server-button:disabled {
+    cursor: default;
+    color: rgb(220 220 220 / 0.6);
   }
   .server-help {
     min-height: max(24dvh, 11rem);
@@ -322,73 +308,33 @@
   }
 
   .window {
-    border: 1px solid #000;
-    background: linear-gradient(rgb(30 28 24 / 0.95), rgb(14 13 12 / 0.95) 12rem);
-    box-shadow:
-      inset 0 0 0 1px var(--color-bronze),
-      inset 0 0 0 2px #000,
-      inset 0 0 0 3px #38332a,
-      0 10px 30px rgb(0 0 0 / 0.6);
-    padding: 3px;
+    padding: 0.4rem;
+    text-shadow: 1px 1px 1px #000;
   }
   .window-title {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    min-height: 1.9rem;
-    border-bottom: 1px solid #000;
-    background: linear-gradient(#5a5342, #38332a 48%, #25211b 52%, #302b23);
-    box-shadow: 0 1px 0 rgb(138 123 92 / 0.45);
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: #efe6cd;
-    text-shadow: 0 1px 1px #000;
-  }
-  .window-title::before,
-  .window-title::after {
-    content: '';
-    width: 6px;
-    height: 6px;
-    rotate: 45deg;
-    border: 1px solid #000;
-    background: var(--color-label);
+    padding: 0.2rem;
   }
 
-  /* A dark area that is sunk into the window: input, list, status text. */
+  /* A dark area in the window: input, list, status text. */
   .well {
-    border: 1px solid #000;
-    background: var(--color-well);
-    box-shadow:
-      0 0 0 1px #4a4436,
-      inset 0 2px 5px rgb(0 0 0 / 0.8);
+    border: 1px solid #4b5052;
+    background: rgb(0 0 0 / 0.5);
   }
 
-  .button {
-    border: 1px solid #000;
-    border-radius: 2px;
-    background: linear-gradient(#6a6250, #453f33 48%, #2f2a22 52%, #3f392e);
-    box-shadow: inset 0 0 0 1px rgb(185 164 127 / 0.55);
-    color: #f1e9d3;
-    text-shadow: 0 1px 1px #000;
+  /* The table of guesses and the list of names have the stripes of the server list. */
+  .board-row,
+  .option {
+    background: rgb(0 0 0 / 0.5);
   }
-  .button {
-    min-width: 11rem;
-    min-height: 2.5rem;
-    padding: 0.4rem 1.25rem;
-  }
-  .button:hover {
-    filter: brightness(1.2);
-  }
-  .button:active {
-    background: linear-gradient(#2a261f, #3a352b);
+  .board-row:nth-child(even),
+  .option:nth-child(even) {
+    background: rgb(75 78 80 / 0.4);
   }
 
   .slot {
-    border: 1px solid #000;
-    background: linear-gradient(135deg, #2b2823, #0d0c0b);
-    box-shadow: 0 0 0 1px #6b604a;
-    padding: 2px;
+    border: 1px solid #6d7371;
+    background: #0c0e10;
+    padding: 1px;
   }
 
   .tile[data-result='exact'] {
@@ -401,13 +347,10 @@
     --tile: var(--color-wrong);
   }
   .tile {
-    border: 1px solid #000;
-    /* The gloss is the same as on the HP, MP and CP gauges. */
-    background: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04) 38%, rgb(0 0 0 / 0.16) 42%, transparent) var(--tile);
-    box-shadow:
-      0 0 0 1px #6b604a,
-      inset 0 0 0 1px rgb(255 255 255 / 0.12);
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+    border: 1px solid #8d8f8c;
+    background: linear-gradient(rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.3)) var(--tile);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.7);
+    text-shadow: 1px 1px 1px #000;
   }
   /* The base styles are the final state, so no animation means the full result. */
   .tile-flip {
@@ -419,7 +362,7 @@
     animation: hero 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
   .item-stage {
-    background: radial-gradient(circle, #4a4130, #17140f 70%);
+    background: radial-gradient(circle, #2f4166, #0c0f1a 70%);
   }
   .logo {
     filter: drop-shadow(0 0 10px rgb(255 214 130 / 0.75));
@@ -438,13 +381,13 @@
 @keyframes flip {
   0% {
     transform: perspective(500px) rotateX(0);
-    background-color: #1d1a16;
+    background-color: #15181a;
     color: transparent;
     text-shadow: none;
   }
   49.9% {
     transform: perspective(500px) rotateX(90deg);
-    background-color: #1d1a16;
+    background-color: #15181a;
     color: transparent;
     text-shadow: none;
   }
