@@ -20,7 +20,7 @@ export const CLASS_GAME = createCatalog({
   Card: CharacterCard,
   text: {
     share: 'L2dle',
-    intro: 'Uhádni druhý prestup z Lineage 2. Po uhádnutí môžeš hneď hrať ďalšiu classu.',
+    intro: 'Uhádni druhý prestup z Lineage 2.',
     column: 'Classa',
     list: 'Classy',
     pick: 'Tipni si classu',

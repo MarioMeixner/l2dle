@@ -129,6 +129,7 @@ The current values fit the placeholders. When you add the real images:
 - Some items have the same attributes, for example Square Shield and Plate Shield. Each of them wins.
 - Lines with `TODO: verify` have a weapon value that the source does not confirm.
 - A test makes sure that no two classes have the same attribute combination.
-- There is no daily limit. The order of the puzzles is fixed in `src/game/puzzle.ts`. No class or item repeats before the player gets all of them.
+- Each mode permits one win in each hour. The next puzzle is available at the start of the next hour. The limit is only in the browser.
+- Each class and item is random. The same answer does not occur two times in a row.
 
 Fan-made project, not affiliated with NCSoft.

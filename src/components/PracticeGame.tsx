@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { Catalog, Entry } from '../game/catalog'
-import { randomSlug } from '../game/puzzle'
+import { randomSlug, utcHour } from '../game/puzzle'
 import { loadPractice, savePractice } from '../game/storage'
 import { Game } from './Game'
+import { NextPuzzle } from './NextPuzzle'
 
 export function PracticeGame<T extends Entry>({ catalog }: { catalog: Catalog<T> }) {
   const [game, setGame] = useState(() => loadPractice(catalog) ?? { answer: randomSlug(catalog.slugs), guesses: [] })
@@ -14,13 +15,13 @@ export function PracticeGame<T extends Entry>({ catalog }: { catalog: Catalog<T>
       key={game.answer}
       answerSlug={game.answer}
       guesses={game.guesses}
-      onGuess={(slug) => setGame((g) => ({ ...g, guesses: [...g.guesses, slug] }))}
+      onGuess={(slug) => setGame((g) => ({ ...g, guesses: [...g.guesses, slug], hour: utcHour() }))}
     >
-      <div>
-        <button type="button" className="button" onClick={() => setGame({ answer: randomSlug(catalog.slugs, game.answer), guesses: [] })}>
-          {catalog.text.next}
-        </button>
-      </div>
+      <NextPuzzle
+        hour={game.hour}
+        label={catalog.text.next}
+        onNext={() => setGame({ answer: randomSlug(catalog.slugs, game.answer), guesses: [] })}
+      />
     </Game>
   )
 }

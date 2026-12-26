@@ -27,14 +27,21 @@ test('the shown streak ends after a full missed day', () => {
 })
 
 test('the game survives a reload', () => {
-  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 1, guesses: [] })
-  saveGame(CLASS_GAME, { puzzle: 5, guesses: ['tyrant'] })
-  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 5, guesses: ['tyrant'] })
+  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 1, guesses: [] })
+  saveGame(CLASS_GAME, { puzzle: 5, answer: 'gladiator', guesses: ['tyrant'] })
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 5, answer: 'gladiator', guesses: ['tyrant'] })
 })
 
-test('a saved daily game continues as a numbered puzzle', () => {
+test('a saved daily game keeps its number', () => {
   localStorage.setItem('l2dle:daily', '{"day":20813,"guesses":["tyrant"]}')
-  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 2, guesses: ['tyrant'] })
+  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 2, guesses: [] })
+})
+
+test('a saved game without an answer starts a new round with the same number', () => {
+  localStorage.setItem('l2dle:game', '{"puzzle":3,"guesses":["tyrant"]}')
+  const game = loadGame(CLASS_GAME)
+  expect(game).toMatchObject({ puzzle: 3, guesses: [] })
+  expect(CLASS_GAME.find(game.answer)).toBeTruthy()
 })
 
 test('stats survive a reload', () => {
@@ -44,19 +51,19 @@ test('stats survive a reload', () => {
 })
 
 test('damaged storage does not break the game', () => {
-  localStorage.setItem('l2dle:game', '{"puzzle":3,"guesses":["tyrant","tyrant","nope",5]}')
+  localStorage.setItem('l2dle:game', '{"puzzle":3,"answer":"gladiator","guesses":["tyrant","tyrant","nope",5]}')
   localStorage.setItem('l2dle:practice', '{"answer":"nope"}')
   localStorage.setItem('l2dle:stats', '{oops')
-  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 3, guesses: ['tyrant'] })
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 3, answer: 'gladiator', guesses: ['tyrant'] })
   expect(loadPractice(CLASS_GAME)).toBeNull()
   expect(loadStats(CLASS_GAME)).toEqual(EMPTY_STATS)
 })
 
 test('classes and items have separate progress', () => {
   localStorage.setItem('l2dle:daily', '{"day":20813,"guesses":["tyrant"]}')
-  saveGame(ITEM_GAME, { puzzle: 4, guesses: ['draconic-bow', 'tyrant'] })
-  expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 4, guesses: ['draconic-bow'] })
-  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 2, guesses: ['tyrant'] })
+  saveGame(ITEM_GAME, { puzzle: 4, answer: 'draconic-bow', guesses: ['draconic-bow', 'tyrant'] })
+  expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 4, answer: 'draconic-bow', guesses: ['draconic-bow'] })
+  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 2, guesses: [] })
   localStorage.removeItem('l2dle:items:game')
-  expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 1, guesses: [] })
+  expect(loadGame(ITEM_GAME)).toMatchObject({ puzzle: 1, guesses: [] })
 })

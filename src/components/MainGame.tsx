@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { isWin, type Catalog, type Entry } from '../game/catalog'
-import { puzzleSlug, utcDay } from '../game/puzzle'
+import { randomSlug, utcDay, utcHour } from '../game/puzzle'
 import { shareText } from '../game/share'
 import { currentStreak, recordWin } from '../game/stats'
 import { loadStats, saveStats, type MainGame as GameState } from '../game/storage'
 import { Game } from './Game'
+import { NextPuzzle } from './NextPuzzle'
 
 function ShareButton({ text }: { text: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -49,13 +50,12 @@ interface Props<T extends Entry> {
 
 /** Mount with `key={game.puzzle}`, so that each puzzle starts with a clean state. */
 export function MainGame<T extends Entry>({ catalog, game, onChange }: Props<T>) {
-  const { puzzle, guesses } = game
-  const answer = puzzleSlug(catalog.slugs, puzzle)
+  const { puzzle, answer, guesses } = game
   const [stats, setStats] = useState(() => loadStats(catalog))
 
   function onGuess(slug: string) {
     const next = [...guesses, slug]
-    onChange({ puzzle, guesses: next })
+    onChange({ puzzle, answer, guesses: next, hour: utcHour() })
     if (isWin(catalog, slug, answer)) {
       // Read again: a different tab can have newer stats.
       const updated = recordWin(loadStats(catalog), utcDay(), next.length)
@@ -81,11 +81,11 @@ export function MainGame<T extends Entry>({ catalog, game, onChange }: Props<T>)
           </div>
         ))}
       </dl>
-      <div>
-        <button type="button" className="button" onClick={() => onChange({ puzzle: puzzle + 1, guesses: [] })}>
-          {catalog.text.next}
-        </button>
-      </div>
+      <NextPuzzle
+        hour={game.hour}
+        label={catalog.text.next}
+        onNext={() => onChange({ puzzle: puzzle + 1, answer: randomSlug(catalog.slugs, answer), guesses: [] })}
+      />
       <ShareButton text={shareText(catalog, puzzle, guesses, answer, location.origin + location.pathname)} />
     </Game>
   )

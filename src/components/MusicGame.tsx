@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { TOWNS, townsWithTrack } from '../data/towns'
 import { isCorrectTown, loadMusic, randomTrack, saveMusic, TRACKS, type MusicState, type Tracks } from '../game/music'
+import { utcHour } from '../game/puzzle'
 import { solvedText } from '../game/share'
+import { NextPuzzle } from './NextPuzzle'
 
 function Player({ src, autoPlay }: { src: string; autoPlay: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null)
@@ -91,9 +93,7 @@ function Round({ src, game, autoPlay, onGuess, onNext }: RoundProps) {
             </h2>
             <p className="mt-1.5 first-letter:uppercase">{solvedText(guesses.length)}</p>
           </div>
-          <button type="button" className="button" onClick={onNext}>
-            Hrať ďalšiu hudbu
-          </button>
+          <NextPuzzle hour={game.hour} label="Hrať ďalšiu hudbu" onNext={onNext} />
         </section>
       )}
       <p role="status" className="min-h-6 text-center">
@@ -166,7 +166,7 @@ export function MusicGame({ tracks = TRACKS }: { tracks?: Tracks }) {
       game={game}
       // The browser permits sound only after a click, so the first round waits for the button.
       autoPlay={round > 0}
-      onGuess={(slug) => setGame({ ...game, guesses: [...game.guesses, slug] })}
+      onGuess={(slug) => setGame({ ...game, guesses: [...game.guesses, slug], hour: utcHour() })}
       onNext={() => {
         setGame(newGame(tracks, game.answer))
         setRound(round + 1)

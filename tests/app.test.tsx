@@ -5,16 +5,16 @@ import { App } from '../src/App'
 import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
 import { getClass } from '../src/data/classes'
 import { getEntry } from '../src/game/catalog'
-import { puzzleSlug } from '../src/game/puzzle'
-import { loadGame, loadPractice, loadStats, loadUsername, saveUsername } from '../src/game/storage'
+import { loadGame, loadPractice, loadStats, loadUsername, saveGame, saveUsername } from '../src/game/storage'
 
 const NOON = Date.UTC(2027, 0, 10, 12)
-const answer = getClass(puzzleSlug(CLASS_GAME.slugs, 1))
-const wrong = getClass(answer.slug === 'gladiator' ? 'tyrant' : 'gladiator')
+const answer = getClass('tyrant')
+const wrong = getClass('gladiator')
 
 beforeEach(() => {
   localStorage.clear()
   saveUsername('mdfk')
+  saveGame(CLASS_GAME, { puzzle: 1, answer: answer.slug, guesses: [] })
   vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true })
 })
 afterEach(() => {
@@ -30,6 +30,11 @@ async function start(user: ReturnType<typeof setup>, mode = 'Classy') {
   await user.click(screen.getByRole('button', { name: 'OK' }))
 }
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+/** Moves the clock to the next hour. The countdown then reads the new time. */
+async function nextHour() {
+  vi.setSystemTime(Math.ceil((Date.now() + 1) / 3_600_000) * 3_600_000)
+  await wait(1000)
+}
 
 test('main game: keyboard guess, win, streak and reload', async () => {
   const user = setup()
@@ -86,23 +91,31 @@ test('practice win does not change the stats or the main game', async () => {
   await wait(3000)
   expect(screen.getByText('uhádnuté na 1. pokus')).toBeTruthy()
   expect(loadStats(CLASS_GAME).solved).toBe(0)
-  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 1, guesses: [] })
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 1, answer: answer.slug, guesses: [] })
+  expect(screen.queryByRole('button', { name: 'Hrať ďalšiu classu' })).toBeNull()
+  await nextHour()
   await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu classu' }))
   expect(loadPractice(CLASS_GAME)!.answer).not.toBe(target.slug)
   expect(input()).toBeTruthy()
 })
 
-test('the next puzzle starts at once, without a daily limit', async () => {
+test('one win in each hour, also after a reload', async () => {
   const user = setup()
   render(<App />)
   await start(user)
   for (const puzzle of [1, 2, 3]) {
     expect(screen.getByText(`Hádanka #${puzzle}`)).toBeTruthy()
-    await user.type(input(), `${getClass(puzzleSlug(CLASS_GAME.slugs, puzzle)).name}{Enter}`)
+    await user.type(input(), `${getClass(loadGame(CLASS_GAME).answer).name}{Enter}`)
     await wait(3000)
+    expect(screen.getByRole('timer').textContent).toMatch(/^Ďalšia hádanka za 59:\d\d$/)
+    cleanup()
+    render(<App />)
+    await start(user)
+    expect(screen.queryByRole('button', { name: 'Hrať ďalšiu classu' })).toBeNull()
+    await nextHour()
     await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu classu' }))
   }
-  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 4, guesses: [] })
+  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 4, guesses: [] })
   expect(loadStats(CLASS_GAME)).toMatchObject({ solved: 3, streak: 1, totalGuesses: 3 })
 })
 
@@ -110,7 +123,7 @@ test('items: a guess, a win and separate stats', async () => {
   const user = setup()
   render(<App />)
   await start(user, 'Itemy')
-  const target = getEntry(ITEM_GAME, puzzleSlug(ITEM_GAME.slugs, 1))
+  const target = getEntry(ITEM_GAME, loadGame(ITEM_GAME).answer)
   const other = ITEM_GAME.entries.find((item) => item.category !== target.category)!
   await user.type(input(), `${other.name}{Enter}`)
   await user.type(input(), `${target.name}{Enter}`)
@@ -118,8 +131,9 @@ test('items: a guess, a win and separate stats', async () => {
   expect(screen.getByRole('heading', { name: target.name })).toBeTruthy()
   expect(loadStats(ITEM_GAME)).toMatchObject({ solved: 1, totalGuesses: 2 })
   expect(loadStats(CLASS_GAME).solved).toBe(0)
+  await nextHour()
   await user.click(screen.getByRole('button', { name: 'Hrať ďalší item' }))
-  expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 2, guesses: [] })
+  expect(loadGame(ITEM_GAME)).toMatchObject({ puzzle: 2, guesses: [] })
 })
 
 test('login: the name is necessary, stays after a reload, and logout keeps the progress', async () => {
@@ -133,6 +147,7 @@ test('login: the name is necessary, stays after a reload, and logout keeps the p
 
   await user.type(field, 'Tester {Enter}')
   expect(loadUsername()).toBe('Tester')
+  saveGame(CLASS_GAME, { puzzle: 1, answer: answer.slug, guesses: [] })
   await start(user)
   await user.type(input(), `${wrong.name}{Enter}`)
 

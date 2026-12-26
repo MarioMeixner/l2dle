@@ -1,4 +1,5 @@
 import type { Catalog } from './catalog'
+import { randomSlug } from './puzzle'
 import { EMPTY_STATS, type Stats } from './stats'
 
 /** From the version with one class each day. Puzzle 1 was on this UTC day. */
@@ -10,13 +11,13 @@ type Source = Pick<Catalog, 'storageKey'> & { find: (slug: string) => unknown }
 
 export interface MainGame {
   puzzle: number
-  guesses: string[]
-}
-
-export interface PracticeGame {
   answer: string
   guesses: string[]
+  /** Hour of the last guess. After a win, the next puzzle is available in a different hour. */
+  hour?: number
 }
+
+export type PracticeGame = Omit<MainGame, 'puzzle'>
 
 type Json = Record<string, unknown>
 
@@ -95,15 +96,23 @@ const cleanGuesses = (source: Source, value: unknown): string[] =>
     ? [...new Set(value.filter((s): s is string => typeof s === 'string' && !!source.find(s)))]
     : []
 
+const cleanHour = (value: unknown): number | undefined => (Number.isInteger(value) ? (value as number) : undefined)
+
 const isPuzzle = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1
 
-export function loadGame(source: Source): MainGame {
+/** Without a saved answer, a new round starts with a random answer. The number of the puzzle stays. */
+export function loadGame(source: Source & Pick<Catalog, 'slugs'>): MainGame {
   const saved = read(playerKey(`${source.storageKey}:game`))
-  if (isPuzzle(saved?.puzzle)) return { puzzle: saved.puzzle, guesses: cleanGuesses(source, saved.guesses) }
+  const puzzle = isPuzzle(saved?.puzzle) ? saved.puzzle : oldDailyPuzzle(source)
+  return typeof saved?.answer === 'string' && source.find(saved.answer)
+    ? { puzzle, answer: saved.answer, guesses: cleanGuesses(source, saved.guesses), hour: cleanHour(saved.hour) }
+    : { puzzle, answer: randomSlug(source.slugs), guesses: [] }
+}
 
+function oldDailyPuzzle(source: Source): number {
   const old = source.storageKey === 'l2dle' ? read(playerKey(OLD_DAILY_KEY)) : null
   const puzzle = Number(old?.day) - OLD_FIRST_DAY + 1
-  return isPuzzle(puzzle) ? { puzzle, guesses: cleanGuesses(source, old?.guesses) } : { puzzle: 1, guesses: [] }
+  return isPuzzle(puzzle) ? puzzle : 1
 }
 
 export const saveGame = (source: Source, game: MainGame): void =>
@@ -112,7 +121,7 @@ export const saveGame = (source: Source, game: MainGame): void =>
 export function loadPractice(source: Source): PracticeGame | null {
   const saved = read(playerKey(`${source.storageKey}:practice`))
   return typeof saved?.answer === 'string' && source.find(saved.answer)
-    ? { answer: saved.answer, guesses: cleanGuesses(source, saved.guesses) }
+    ? { answer: saved.answer, guesses: cleanGuesses(source, saved.guesses), hour: cleanHour(saved.hour) }
     : null
 }
 

@@ -22,7 +22,6 @@ export interface Catalog<T extends Entry = Entry> {
   storageKey: string
   /** Sorted by name. */
   entries: readonly T[]
-  /** Sorted, thus the order in the data file does not change the puzzles. */
   slugs: readonly string[]
   find: (slug: string) => T | undefined
   columns: readonly string[]
@@ -51,7 +50,7 @@ export function createCatalog<T extends Entry>(definition: Definition<T>): Catal
   return {
     ...definition,
     entries: definition.entries.toSorted((a, b) => a.name.localeCompare(b.name)),
-    slugs: [...bySlug.keys()].sort(),
+    slugs: [...bySlug.keys()],
     find: (slug) => bySlug.get(slug),
   }
 }
