@@ -5,16 +5,13 @@ import { LoginPage } from "./components/LoginPage";
 import { MainGame } from "./components/MainGame";
 import { MusicGame } from "./components/MusicGame";
 import { PracticeGame } from "./components/PracticeGame";
+import { Scoreboard } from "./components/Scoreboard";
 import { ServerSelect } from "./components/ServerSelect";
 import { SmartImage } from "./components/SmartImage";
 import type { Catalog, Entry } from "./game/catalog";
 import type { Mode } from "./game/modes";
-import {
-  loadGame,
-  loadUsername,
-  saveGame,
-  saveUsername,
-} from "./game/storage";
+import { recordScore } from "./game/scores";
+import { loadGame, loadUsername, saveGame, saveUsername } from "./game/storage";
 
 /** Your screenshot is on top. If the file is missing, the browser shows the drawing. */
 const SCENE = `url("${import.meta.env.BASE_URL}images/giran.webp"), url("${giranDrawing}")`;
@@ -70,14 +67,16 @@ interface GamePageProps {
   onLogout: () => void;
 }
 
-function GamePage({
-  mode,
-  username,
-  onChangeMode,
-  onLogout,
-}: GamePageProps) {
+function GamePage({ mode, username, onChangeMode, onLogout }: GamePageProps) {
   const [classGame, setClassGame] = useGame(CLASS_GAME);
   const [itemGame, setItemGame] = useGame(ITEM_GAME);
+  const [win, setWin] = useState<{ guesses: number } | null>(null);
+
+  function onWin(guesses: number) {
+    if (mode === "practice") return;
+    recordScore(mode, username, guesses);
+    setWin({ guesses });
+  }
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-2 py-5 sm:px-4 sm:py-8">
@@ -138,6 +137,7 @@ function GamePage({
               catalog={CLASS_GAME}
               game={classGame}
               onChange={setClassGame}
+              onWin={onWin}
             />
           )}
           {mode === "items" && (
@@ -146,12 +146,16 @@ function GamePage({
               catalog={ITEM_GAME}
               game={itemGame}
               onChange={setItemGame}
+              onWin={onWin}
             />
           )}
-          {mode === "music" && <MusicGame />}
+          {mode === "music" && <MusicGame onWin={onWin} />}
           {mode === "practice" && <PracticeGame catalog={CLASS_GAME} />}
         </div>
       </main>
+      {mode !== "practice" && (
+        <Scoreboard mode={mode} username={username} win={win} />
+      )}
       <footer className="mt-auto pt-10 text-center text-sm [text-shadow:0_1px_2px_#000,0_0_4px_#000]">
         Fanúšikovský projekt hráča mdfk, nie je spojený s NCSoft.
       </footer>

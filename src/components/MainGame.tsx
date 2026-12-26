@@ -46,10 +46,11 @@ interface Props<T extends Entry> {
   catalog: Catalog<T>
   game: GameState
   onChange: (game: GameState) => void
+  onWin: (guesses: number) => void
 }
 
 /** Mount with `key={game.puzzle}`, so that each puzzle starts with a clean state. */
-export function MainGame<T extends Entry>({ catalog, game, onChange }: Props<T>) {
+export function MainGame<T extends Entry>({ catalog, game, onChange, onWin }: Props<T>) {
   const { puzzle, answer, guesses } = game
   const [stats, setStats] = useState(() => loadStats(catalog))
 
@@ -61,6 +62,7 @@ export function MainGame<T extends Entry>({ catalog, game, onChange }: Props<T>)
       const updated = recordWin(loadStats(catalog), utcDay(), next.length)
       saveStats(catalog, updated)
       setStats(updated)
+      onWin(next.length)
     }
   }
 

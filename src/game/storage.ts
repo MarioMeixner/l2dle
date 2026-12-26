@@ -21,7 +21,7 @@ export type PracticeGame = Omit<MainGame, 'puzzle'>
 
 type Json = Record<string, unknown>
 
-function read(key: string): Json | null {
+export function read(key: string): Json | null {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
     return typeof value === 'object' && value !== null ? (value as Json) : null
@@ -30,7 +30,7 @@ function read(key: string): Json | null {
   }
 }
 
-function write(key: string, value: unknown): void {
+export function write(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value))
   } catch {

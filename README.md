@@ -11,11 +11,25 @@ A puzzle game. Guess the second transfer class from Lineage 2 Interlude (31 clas
 | `npm test` | Runs the tests |
 | `npm run build` | Checks the types and writes the static site to `dist/` |
 
-There is no backend. The game saves its state in `localStorage`.
+The game saves its state in `localStorage`. Only the shared scoreboard uses a server (Supabase).
 
 The login page asks only for a username (ID). There is no password. Each username has its own progress and stats in the browser. Upper and lower case letters are the same username. The first username gets the progress from the version without usernames. The page uses the picture `public/images/login-screen.jpeg`.
 
 After the login, the player selects the game mode in a window that looks like the Lineage 2 server list. The ping is a random number. The "Quality" button and the help links have no function. "Cancel" opens the login page.
+
+## Daily scoreboard
+
+Each mode except "Tréning" shows the scores of the current UTC day below the game. The player with the fewest guesses in one puzzle is first. If two players have the same number, more wins are better, and then the earlier result.
+
+The table for all players uses Supabase:
+
+1. Run `supabase/scores.sql` one time in the SQL editor of the Supabase project.
+2. Copy `.env.example` to `.env.local`. Set the project URL and the publishable key.
+3. Build the site again. If a different computer builds the site, set the two variables there.
+
+Without the two variables, the table shows only the players of the same browser.
+
+The server gets the username, the mode, the number of guesses and the time of each win. There are no passwords, so a person can send a false score or use the name of a different player.
 
 ## Images to supply
 

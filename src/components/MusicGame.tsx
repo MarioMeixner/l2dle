@@ -146,7 +146,12 @@ const newGame = (tracks: Tracks, previous?: string): MusicState | null => {
   return answer === null ? null : { answer, guesses: [] }
 }
 
-export function MusicGame({ tracks = TRACKS }: { tracks?: Tracks }) {
+interface Props {
+  tracks?: Tracks
+  onWin?: (guesses: number) => void
+}
+
+export function MusicGame({ tracks = TRACKS, onWin }: Props) {
   const [round, setRound] = useState(0)
   const [game, setGame] = useState(() => {
     const saved = loadMusic()
@@ -173,7 +178,11 @@ export function MusicGame({ tracks = TRACKS }: { tracks?: Tracks }) {
       game={game}
       // The browser permits sound only after a click, so the first round waits for the button.
       autoPlay={round > 0}
-      onGuess={(slug) => setGame({ ...game, guesses: [...game.guesses, slug], hour: utcHour() })}
+      onGuess={(slug) => {
+        const guesses = [...game.guesses, slug]
+        setGame({ ...game, guesses, hour: utcHour() })
+        if (slug === game.answer) onWin?.(guesses.length)
+      }}
       onNext={() => {
         setGame(newGame(tracks, game.answer))
         setRound(round + 1)
