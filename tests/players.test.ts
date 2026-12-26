@@ -1,8 +1,11 @@
 import { beforeEach, expect, test } from 'vitest'
 import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
-import { loadMusic, saveMusic } from '../src/game/music'
+import { musicSource } from '../src/game/music'
+import { puzzleNumber } from '../src/game/puzzle'
 import { EMPTY_STATS } from '../src/game/stats'
 import { loadGame, loadPractice, loadStats, loadUsername, saveGame, savePractice, saveStats, saveUsername } from '../src/game/storage'
+
+const MUSIC_GAME = musicSource()
 
 beforeEach(() => {
   localStorage.clear()
@@ -16,7 +19,7 @@ function saveAll() {
   saveGame(ITEM_GAME, { puzzle: 7, answer: 'draconic-bow', guesses: [] })
   savePractice(CLASS_GAME, { answer: 'tyrant', guesses: [] })
   saveStats(CLASS_GAME, stats)
-  saveMusic({ answer: 'giran', guesses: ['dion'] })
+  saveGame(MUSIC_GAME, { puzzle: 2, answer: 'giran', guesses: ['dion'] })
 }
 
 function expectAll() {
@@ -24,15 +27,15 @@ function expectAll() {
   expect(loadGame(ITEM_GAME).puzzle).toBe(7)
   expect(loadPractice(CLASS_GAME)?.answer).toBe('tyrant')
   expect(loadStats(CLASS_GAME)).toEqual(stats)
-  expect(loadMusic()).toEqual({ answer: 'giran', guesses: ['dion'] })
+  expect(loadGame(MUSIC_GAME)).toEqual({ puzzle: 2, answer: 'giran', guesses: ['dion'] })
 }
 
 function expectNothing() {
-  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 1, guesses: [] })
-  expect(loadGame(ITEM_GAME).puzzle).toBe(1)
+  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: puzzleNumber(), guesses: [] })
+  expect(loadGame(ITEM_GAME).puzzle).toBe(puzzleNumber())
   expect(loadPractice(CLASS_GAME)).toBeNull()
   expect(loadStats(CLASS_GAME)).toEqual(EMPTY_STATS)
-  expect(loadMusic()).toBeNull()
+  expect(loadGame(MUSIC_GAME).guesses).toEqual([])
 }
 
 test('only the first player gets the shared progress', () => {
@@ -52,20 +55,12 @@ test('a player who is already logged in gets the shared progress at the next sta
   expectAll()
 })
 
-test('the first player also gets the old daily progress', () => {
-  localStorage.setItem('l2dle:daily', '{"day":20813,"guesses":["tyrant"]}')
-  saveUsername('Prvy')
-  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 2, guesses: [] })
-  saveUsername('Druhy')
-  expect(loadGame(CLASS_GAME).puzzle).toBe(1)
-})
-
 test('a login in a different tab does not change the player of this tab', () => {
   saveUsername('Prvy')
   localStorage.setItem('l2dle:user', '{"name":"Druhy"}')
   saveGame(CLASS_GAME, { puzzle: 5, answer: 'gladiator', guesses: [] })
   saveUsername('Druhy')
-  expect(loadGame(CLASS_GAME).puzzle).toBe(1)
+  expect(loadGame(CLASS_GAME).puzzle).toBe(puzzleNumber())
   saveUsername('Prvy')
   expect(loadGame(CLASS_GAME).puzzle).toBe(5)
 })

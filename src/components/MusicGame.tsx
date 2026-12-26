@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { findTown, TOWNS } from '../data/towns'
-import { loadMusic, randomTrack, saveMusic, TRACKS, type MusicState, type Tracks } from '../game/music'
-import { utcHour } from '../game/puzzle'
+import { musicSource, TRACKS, type Tracks } from '../game/music'
+import { puzzleNumber, utcHour } from '../game/puzzle'
+import { newGame, type MainGame } from '../game/storage'
+import { useGame } from '../game/useGame'
 import { NextPuzzle } from './NextPuzzle'
 import { VictoryCard } from './VictoryCard'
 
@@ -72,7 +74,7 @@ const NoteIcon = () => (
 
 interface RoundProps {
   src: string
-  game: MusicState
+  game: MainGame
   autoPlay: boolean
   onGuess: (slug: string) => void
   onNext: () => void
@@ -141,29 +143,18 @@ function Round({ src, game, autoPlay, onGuess, onNext }: RoundProps) {
   )
 }
 
-const newGame = (tracks: Tracks, previous?: string): MusicState | null => {
-  const answer = randomTrack(tracks, previous)
-  return answer === null ? null : { answer, guesses: [] }
-}
-
 interface Props {
   tracks?: Tracks
   onWin?: (guesses: number) => void
 }
 
 export function MusicGame({ tracks = TRACKS, onWin }: Props) {
-  const [round, setRound] = useState(0)
-  const [game, setGame] = useState(() => {
-    const saved = loadMusic()
-    // A saved track can be missing if its file was removed.
-    return saved && Object.hasOwn(tracks, saved.answer) ? saved : newGame(tracks)
-  })
-  useEffect(() => {
-    if (game) saveMusic(game)
-  }, [game])
+  const source = useMemo(() => musicSource(tracks), [tracks])
+  const [game, setGame] = useGame(source, (guess, answer) => guess === answer)
+  const [startedPuzzle, setStartedPuzzle] = useState<number | null>(null)
 
-  const src = game && tracks[game.answer]
-  if (!game || !src) {
+  const src = tracks[game.answer]
+  if (!src) {
     return (
       <p className="well mx-auto max-w-md p-4 text-center">
         Hudba ešte nie je pridaná. Vlož súbory do priečinka <code>src/assets/music</code>. Názvy súborov sú v README.
@@ -173,19 +164,22 @@ export function MusicGame({ tracks = TRACKS, onWin }: Props) {
 
   return (
     <Round
-      key={round}
+      key={game.puzzle}
       src={src}
       game={game}
-      // The browser permits sound only after a click, so the first round waits for the button.
-      autoPlay={round > 0}
+      // The browser permits sound only after a click, so only the button for the next puzzle starts the music.
+      autoPlay={startedPuzzle === game.puzzle}
       onGuess={(slug) => {
+        // The hour changed immediately before this guess, so the guess is too late.
+        if (game.puzzle !== puzzleNumber()) return setGame(newGame(source))
         const guesses = [...game.guesses, slug]
         setGame({ ...game, guesses, hour: utcHour() })
         if (slug === game.answer) onWin?.(guesses.length)
       }}
       onNext={() => {
-        setGame(newGame(tracks, game.answer))
-        setRound(round + 1)
+        const next = newGame(source)
+        setGame(next)
+        setStartedPuzzle(next.puzzle)
       }}
     />
   )

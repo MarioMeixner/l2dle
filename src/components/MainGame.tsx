@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { isWin, type Catalog, type Entry } from '../game/catalog'
-import { randomSlug, utcDay, utcHour } from '../game/puzzle'
+import { puzzleNumber, utcDay, utcHour } from '../game/puzzle'
 import { shareText } from '../game/share'
 import { currentStreak, recordWin } from '../game/stats'
-import { loadStats, saveStats, type MainGame as GameState } from '../game/storage'
+import { loadStats, newGame, saveStats, type MainGame as GameState } from '../game/storage'
 import { Game } from './Game'
 import { NextPuzzle } from './NextPuzzle'
 
@@ -55,6 +55,8 @@ export function MainGame<T extends Entry>({ catalog, game, onChange, onWin }: Pr
   const [stats, setStats] = useState(() => loadStats(catalog))
 
   function onGuess(slug: string) {
+    // The hour changed immediately before this guess, so the guess is too late.
+    if (puzzle !== puzzleNumber()) return onChange(newGame(catalog))
     const next = [...guesses, slug]
     onChange({ puzzle, answer, guesses: next, hour: utcHour() })
     if (isWin(catalog, slug, answer)) {
@@ -86,7 +88,7 @@ export function MainGame<T extends Entry>({ catalog, game, onChange, onWin }: Pr
       <NextPuzzle
         hour={game.hour}
         label={catalog.text.next}
-        onNext={() => onChange({ puzzle: puzzle + 1, answer: randomSlug(catalog.slugs, answer), guesses: [] })}
+        onNext={() => onChange(newGame(catalog))}
       />
       <ShareButton text={shareText(catalog, puzzle, guesses, answer, location.origin + location.pathname)} />
     </Game>

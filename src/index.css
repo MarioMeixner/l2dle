@@ -278,6 +278,17 @@
   .button:active:enabled {
     background: #080d1d;
   }
+  .menu-music {
+    position: fixed;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 20;
+    width: auto;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+    color: #dcdcdc;
+    text-shadow: 1px 1px 1px #000;
+  }
   .server-button:disabled {
     cursor: default;
     color: rgb(220 220 220 / 0.6);

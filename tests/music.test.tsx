@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { MusicGame } from '../src/components/MusicGame'
 import { TOWNS } from '../src/data/towns'
-import { loadMusic, randomTrack, saveMusic, TRACKS as FILES, tracksFromFiles } from '../src/game/music'
+import { musicSource, TRACKS as FILES, tracksFromFiles } from '../src/game/music'
+import { puzzleNumber, utcHour } from '../src/game/puzzle'
+import { loadGame, saveGame } from '../src/game/storage'
 
 beforeEach(() => localStorage.clear())
 afterEach(() => {
@@ -12,6 +14,8 @@ afterEach(() => {
 })
 
 const TRACKS = { giran: '/giran.mp3', aden: '/aden.mp3' }
+/** With two tracks, the answer is Aden in even hours and Giran in odd hours. */
+const HOUR = Date.UTC(2027, 0, 10, 13)
 const town = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(`^${name}`) })
 
 test('each of the 15 towns has a music file', () => {
@@ -23,15 +27,8 @@ test('only files with the name of a track are in the quiz', () => {
   expect(tracksFromFiles({ '../assets/music/giran.mp3': '/a', '../assets/music/login.ogg': '/b' })).toEqual({ giran: '/a' })
 })
 
-test('a track does not repeat, unless it is the only one', () => {
-  expect(randomTrack(TRACKS, 'giran', () => 0)).toBe('aden')
-  expect(randomTrack({ giran: '/a' }, 'giran')).toBe('giran')
-  expect(randomTrack({})).toBeNull()
-})
-
 test('wrong guess, reload, win and next track', async () => {
-  saveMusic({ answer: 'giran', guesses: [] })
-  vi.useFakeTimers({ now: Date.UTC(2027, 0, 10, 12), shouldAdvanceTime: true })
+  vi.useFakeTimers({ now: HOUR, shouldAdvanceTime: true })
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   const view = render(<MusicGame tracks={TRACKS} />)
   await user.click(town('Dion'))
@@ -46,18 +43,18 @@ test('wrong guess, reload, win and next track', async () => {
   expect(screen.getByText('uhádnuté na 2. pokus')).toBeTruthy()
 
   expect(screen.getByRole('timer')).toBeTruthy()
-  vi.setSystemTime(Date.UTC(2027, 0, 10, 13))
+  vi.setSystemTime(HOUR + 3_600_000)
   await act(() => vi.advanceTimersByTimeAsync(1000))
   await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu hudbu' }))
-  expect(loadMusic()).toEqual({ answer: 'aden', guesses: [] })
+  expect(loadGame(musicSource(TRACKS))).toEqual({ puzzle: puzzleNumber(utcHour(HOUR)) + 1, answer: 'aden', guesses: [] })
   expect(container.querySelector('audio')!.getAttribute('src')).toBe('/aden.mp3')
   expect(town('Dion').disabled).toBe(false)
 })
 
 test('a missing file starts a new round, and no files show a message', () => {
-  saveMusic({ answer: 'rune', guesses: ['dion'] })
+  saveGame(musicSource(), { puzzle: 1, answer: 'rune', guesses: ['rune'] })
   render(<MusicGame tracks={{ giran: '/a' }} />)
-  expect(loadMusic()).toEqual({ answer: 'giran', guesses: [] })
+  expect(loadGame(musicSource())).toMatchObject({ answer: 'giran', guesses: [] })
   cleanup()
   render(<MusicGame tracks={{}} />)
   expect(screen.getByText(/Hudba ešte nie je pridaná/)).toBeTruthy()

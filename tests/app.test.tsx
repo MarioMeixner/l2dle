@@ -5,16 +5,17 @@ import { App } from '../src/App'
 import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
 import { getClass } from '../src/data/classes'
 import { getEntry } from '../src/game/catalog'
-import { loadGame, loadPractice, loadStats, loadUsername, saveGame, saveUsername } from '../src/game/storage'
+import { puzzleNumber, utcHour } from '../src/game/puzzle'
+import { loadGame, loadPractice, loadStats, loadUsername, newGame, saveUsername } from '../src/game/storage'
 
 const NOON = Date.UTC(2027, 0, 10, 12)
-const answer = getClass('tyrant')
-const wrong = getClass('gladiator')
+const PUZZLE = puzzleNumber(utcHour(NOON))
+const answer = getClass(newGame(CLASS_GAME, utcHour(NOON)).answer)
+const wrong = getClass(answer.slug === 'gladiator' ? 'tyrant' : 'gladiator')
 
 beforeEach(() => {
   localStorage.clear()
   saveUsername('mdfk')
-  saveGame(CLASS_GAME, { puzzle: 1, answer: answer.slug, guesses: [] })
   vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true })
 })
 afterEach(() => {
@@ -91,7 +92,7 @@ test('practice win does not change the stats or the main game', async () => {
   await wait(3000)
   expect(screen.getByText('uhádnuté na 1. pokus')).toBeTruthy()
   expect(loadStats(CLASS_GAME).solved).toBe(0)
-  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 1, answer: answer.slug, guesses: [] })
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: PUZZLE, answer: answer.slug, guesses: [] })
   expect(screen.queryByRole('button', { name: 'Hrať ďalšiu classu' })).toBeNull()
   await nextHour()
   await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu classu' }))
@@ -103,7 +104,7 @@ test('one win in each hour, also after a reload', async () => {
   const user = setup()
   render(<App />)
   await start(user)
-  for (const puzzle of [1, 2, 3]) {
+  for (const puzzle of [PUZZLE, PUZZLE + 1, PUZZLE + 2]) {
     expect(screen.getByText(`Hádanka #${puzzle}`)).toBeTruthy()
     await user.type(input(), `${getClass(loadGame(CLASS_GAME).answer).name}{Enter}`)
     await wait(3000)
@@ -115,7 +116,7 @@ test('one win in each hour, also after a reload', async () => {
     await nextHour()
     await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu classu' }))
   }
-  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 4, guesses: [] })
+  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: PUZZLE + 3, guesses: [] })
   expect(loadStats(CLASS_GAME)).toMatchObject({ solved: 3, streak: 1, totalGuesses: 3 })
 })
 
@@ -137,7 +138,7 @@ test('items: a guess, a win and separate stats', async () => {
   expect(loadStats(CLASS_GAME).solved).toBe(0)
   await nextHour()
   await user.click(screen.getByRole('button', { name: 'Hrať ďalší item' }))
-  expect(loadGame(ITEM_GAME)).toMatchObject({ puzzle: 2, guesses: [] })
+  expect(loadGame(ITEM_GAME)).toMatchObject({ puzzle: PUZZLE + 1, guesses: [] })
 })
 
 test('login: the name is necessary, stays after a reload, and logout keeps the progress', async () => {
@@ -151,7 +152,6 @@ test('login: the name is necessary, stays after a reload, and logout keeps the p
 
   await user.type(field, 'Tester {Enter}')
   expect(loadUsername()).toBe('Tester')
-  saveGame(CLASS_GAME, { puzzle: 1, answer: answer.slug, guesses: [] })
   await start(user)
   await user.type(input(), `${wrong.name}{Enter}`)
 
@@ -190,4 +190,29 @@ test('server list: decoration does nothing, Enter starts the mode, Cancel opens 
   await user.click(screen.getByRole('button', { name: 'Cancel' }))
   expect(screen.getByRole('textbox', { name: 'ID' })).toBeTruthy()
   expect(loadUsername()).toBeNull()
+})
+
+test('all players get the same puzzle, and a new hour replaces a puzzle that is not solved', async () => {
+  const user = setup()
+  render(<App />)
+  await start(user)
+  await user.type(input(), `${wrong.name}{Enter}`)
+  await user.click(screen.getByRole('button', { name: 'Odhlásiť sa' }))
+  await user.type(screen.getByRole('textbox', { name: 'ID' }), 'Druhy{Enter}')
+  await start(user)
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: PUZZLE, answer: answer.slug, guesses: [] })
+  await user.type(input(), `${wrong.name}{Enter}`)
+  expect(screen.getByRole('region', { name: 'Tvoje tipy' })).toBeTruthy()
+
+  const next = newGame(CLASS_GAME, utcHour(NOON) + 1)
+  await nextHour()
+  expect(screen.getByText(`Hádanka #${PUZZLE + 1}`)).toBeTruthy()
+  expect(screen.queryByRole('region', { name: 'Tvoje tipy' })).toBeNull()
+  expect(loadGame(CLASS_GAME)).toEqual(next)
+
+  // The first player also has a game from the previous hour.
+  await user.click(screen.getByRole('button', { name: 'Odhlásiť sa' }))
+  await user.type(screen.getByRole('textbox', { name: 'ID' }), 'mdfk{Enter}')
+  await start(user)
+  expect(loadGame(CLASS_GAME)).toEqual(next)
 })

@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'vitest'
 import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
+import { puzzleNumber } from '../src/game/puzzle'
 import { currentStreak, EMPTY_STATS, recordWin } from '../src/game/stats'
 import { loadGame, loadPractice, loadStats, saveGame, saveStats } from '../src/game/storage'
 
@@ -27,20 +28,15 @@ test('the shown streak ends after a full missed day', () => {
 })
 
 test('the game survives a reload', () => {
-  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 1, guesses: [] })
+  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: puzzleNumber(), guesses: [] })
   saveGame(CLASS_GAME, { puzzle: 5, answer: 'gladiator', guesses: ['tyrant'] })
   expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 5, answer: 'gladiator', guesses: ['tyrant'] })
 })
 
-test('a saved daily game keeps its number', () => {
-  localStorage.setItem('l2dle:daily', '{"day":20813,"guesses":["tyrant"]}')
-  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 2, guesses: [] })
-})
-
-test('a saved game without an answer starts a new round with the same number', () => {
+test('a saved game without an answer starts the puzzle of this hour', () => {
   localStorage.setItem('l2dle:game', '{"puzzle":3,"guesses":["tyrant"]}')
   const game = loadGame(CLASS_GAME)
-  expect(game).toMatchObject({ puzzle: 3, guesses: [] })
+  expect(game).toMatchObject({ puzzle: puzzleNumber(), guesses: [] })
   expect(CLASS_GAME.find(game.answer)).toBeTruthy()
 })
 
@@ -60,10 +56,9 @@ test('damaged storage does not break the game', () => {
 })
 
 test('classes and items have separate progress', () => {
-  localStorage.setItem('l2dle:daily', '{"day":20813,"guesses":["tyrant"]}')
   saveGame(ITEM_GAME, { puzzle: 4, answer: 'draconic-bow', guesses: ['draconic-bow', 'tyrant'] })
   expect(loadGame(ITEM_GAME)).toEqual({ puzzle: 4, answer: 'draconic-bow', guesses: ['draconic-bow'] })
-  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: 2, guesses: [] })
+  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: puzzleNumber(), guesses: [] })
   localStorage.removeItem('l2dle:items:game')
-  expect(loadGame(ITEM_GAME)).toMatchObject({ puzzle: 1, guesses: [] })
+  expect(loadGame(ITEM_GAME)).toMatchObject({ puzzle: puzzleNumber(), guesses: [] })
 })

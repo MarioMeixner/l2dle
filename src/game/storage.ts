@@ -1,15 +1,15 @@
 import type { Catalog } from './catalog'
-import { randomSlug } from './puzzle'
+import { hourlySlug, puzzleNumber, utcHour } from './puzzle'
 import { EMPTY_STATS, type Stats } from './stats'
-
-/** From the version with one class each day. Puzzle 1 was on this UTC day. */
-const OLD_DAILY_KEY = 'l2dle:daily'
-const OLD_FIRST_DAY = 20812
 
 /** The storage needs only the key and the check for a known slug. */
 type Source = Pick<Catalog, 'storageKey'> & { find: (slug: string) => unknown }
 
+/** A source of puzzles that are the same for all players. */
+export type HourlySource = Source & Pick<Catalog, 'slugs'>
+
 export interface MainGame {
+  /** Number of the hour of this puzzle. */
   puzzle: number
   answer: string
   guesses: string[]
@@ -54,7 +54,6 @@ const playerKey = (key: string, name = player): string => (name === null ? key :
 
 /** All keys from the version without players. */
 const SHARED_KEYS = [
-  OLD_DAILY_KEY,
   ...['l2dle', 'l2dle:items', 'l2dle:music'].flatMap((key) => [`${key}:game`, `${key}:practice`, `${key}:stats`]),
 ]
 
@@ -100,19 +99,24 @@ const cleanHour = (value: unknown): number | undefined => (Number.isInteger(valu
 
 const isPuzzle = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1
 
-/** Without a saved answer, a new round starts with a random answer. The number of the puzzle stays. */
-export function loadGame(source: Source & Pick<Catalog, 'slugs'>): MainGame {
-  const saved = read(playerKey(`${source.storageKey}:game`))
-  const puzzle = isPuzzle(saved?.puzzle) ? saved.puzzle : oldDailyPuzzle(source)
-  return typeof saved?.answer === 'string' && source.find(saved.answer)
-    ? { puzzle, answer: saved.answer, guesses: cleanGuesses(source, saved.guesses), hour: cleanHour(saved.hour) }
-    : { puzzle, answer: randomSlug(source.slugs), guesses: [] }
-}
+/** The puzzle of this hour. It is the same for all players. */
+export const newGame = (source: HourlySource, hour: number = utcHour()): MainGame => ({
+  puzzle: puzzleNumber(hour),
+  answer: hourlySlug(source.slugs, source.storageKey, hour),
+  guesses: [],
+})
 
-function oldDailyPuzzle(source: Source): number {
-  const old = source.storageKey === 'l2dle' ? read(playerKey(OLD_DAILY_KEY)) : null
-  const puzzle = Number(old?.day) - OLD_FIRST_DAY + 1
-  return isPuzzle(puzzle) ? puzzle : 1
+/** The saved game can be from an earlier hour. `useGame` replaces it if necessary. */
+export function loadGame(source: HourlySource): MainGame {
+  const saved = read(playerKey(`${source.storageKey}:game`))
+  return isPuzzle(saved?.puzzle) && typeof saved.answer === 'string' && source.slugs.includes(saved.answer)
+    ? {
+        puzzle: saved.puzzle,
+        answer: saved.answer,
+        guesses: cleanGuesses(source, saved.guesses),
+        hour: cleanHour(saved.hour),
+      }
+    : newGame(source)
 }
 
 export const saveGame = (source: Source, game: MainGame): void =>

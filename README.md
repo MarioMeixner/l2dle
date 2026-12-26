@@ -17,6 +17,8 @@ The login page asks only for a username (ID). There is no password. Each usernam
 
 After the login, the player selects the game mode in a window that looks like the Lineage 2 server list. The ping is a random number. The "Quality" button and the help links have no function. "Cancel" opens the login page.
 
+The login page and the server list play the music of Dion. The browser can block the sound until the first click or key. The button in the corner stops the music, and the browser saves this setting.
+
 ## Daily scoreboard
 
 Each mode except "Tréning" shows the scores of the current UTC day below the game. The player with the fewest guesses in one puzzle is first. If two players have the same number, more wins are better, and then the earlier result.
@@ -114,7 +116,10 @@ Floran and Schuttgart are not in the quiz.
 - Some items have the same attributes, for example Square Shield and Plate Shield. Each of them wins.
 - Lines with `TODO: verify` have a weapon value that the source does not confirm.
 - A test makes sure that no two classes have the same attribute combination.
-- Each mode permits one win in each hour. The next puzzle is available at the start of the next hour. The limit is only in the browser.
-- Each class and item is random. The same answer does not occur two times in a row.
+- All players have the same puzzle in the same UTC hour. The browser calculates the answer from the hour, so no server is necessary. "Tréning" is different: its answers are random for each player.
+- A new puzzle starts at the start of each hour. A puzzle that is not solved then ends, and its guesses are gone.
+- Each mode permits one win in each hour. The limit is only in the browser.
+- Each answer occurs one time in each cycle. The same answer does not occur two times in a row.
+- If you add, remove or move an entry in the data, the answers change. Players with an old version of the page then have a different puzzle until they reload it.
 
 Fan-made project, not affiliated with NCSoft.

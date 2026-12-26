@@ -1,5 +1,5 @@
 import { findTown } from '../data/towns'
-import { loadPractice, savePractice, type PracticeGame } from './storage'
+import type { HourlySource } from './storage'
 
 /** Town slug -> URL of the audio file. */
 export type Tracks = Readonly<Record<string, string>>
@@ -18,18 +18,9 @@ export const TRACKS = tracksFromFiles(
   import.meta.glob<string>('../assets/music/*.{mp3,ogg,m4a}', { eager: true, query: '?url', import: 'default' }),
 )
 
-/** Selects a track. It repeats the previous track only if there is no other track. */
-export function randomTrack(tracks: Tracks, previous?: string, random: () => number = Math.random): string | null {
-  const all = Object.keys(tracks)
-  const others = all.filter((track) => track !== previous)
-  const pool = others.length ? others : all
-  return pool[Math.floor(random() * pool.length)] ?? null
-}
-
-/** The answer and the guesses are town slugs. */
-export type MusicState = PracticeGame
-
-const SOURCE = { storageKey: 'l2dle:music', find: findTown }
-
-export const loadMusic = (): MusicState | null => loadPractice(SOURCE)
-export const saveMusic = (game: MusicState): void => savePractice(SOURCE, game)
+/** The answer and the guesses are town slugs. Only a town with a file can be the answer. */
+export const musicSource = (tracks: Tracks = TRACKS): HourlySource => ({
+  storageKey: 'l2dle:music',
+  slugs: Object.keys(tracks).sort(),
+  find: findTown,
+})

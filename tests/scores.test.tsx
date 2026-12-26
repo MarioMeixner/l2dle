@@ -3,10 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { App } from '../src/App'
 import { CLASS_GAME } from '../src/catalogs'
+import { getClass } from '../src/data/classes'
 import { findTown } from '../src/data/towns'
-import { loadMusic } from '../src/game/music'
+import { musicSource } from '../src/game/music'
 import { loadScores, recordScore } from '../src/game/scores'
-import { saveGame, saveUsername } from '../src/game/storage'
+import { loadGame, saveUsername } from '../src/game/storage'
 
 const NOON = Date.UTC(2027, 0, 10, 12)
 const DAY = 86_400_000
@@ -62,10 +63,9 @@ const rows = () =>
 test('a win updates the table immediately', async () => {
   recordScore('classes', 'Druhy', 2)
   saveUsername('mdfk')
-  saveGame(CLASS_GAME, { puzzle: 1, answer: 'tyrant', guesses: [] })
   const user = await start('Classy')
   expect(rows()).toEqual([['1.', 'Druhy', '2', '1']])
-  await user.type(screen.getByRole('combobox'), 'Tyrant{Enter}')
+  await user.type(screen.getByRole('combobox'), `${getClass(loadGame(CLASS_GAME).answer).name}{Enter}`)
   expect(rows()).toEqual([['1.', 'mdfk', '1', '1'], ['2.', 'Druhy', '2', '1']])
 })
 
@@ -73,7 +73,7 @@ test('a music win updates the table, and practice has no table', async () => {
   saveUsername('mdfk')
   const user = await start('Hudba')
   expect(screen.getByText(/Dnes ešte nikto nevyhral/)).toBeTruthy()
-  await user.click(screen.getByRole('button', { name: findTown(loadMusic()!.answer)!.name }))
+  await user.click(screen.getByRole('button', { name: findTown(loadGame(musicSource()).answer)!.name }))
   expect(rows()).toEqual([['1.', 'mdfk', '1', '1']])
   cleanup()
   await start('Tréning')

@@ -1,26 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import giranDrawing from "./assets/giran.svg";
 import { CLASS_GAME, ITEM_GAME } from "./catalogs";
 import { LoginPage } from "./components/LoginPage";
 import { MainGame } from "./components/MainGame";
+import { MenuMusic } from "./components/MenuMusic";
 import { MusicGame } from "./components/MusicGame";
 import { PracticeGame } from "./components/PracticeGame";
 import { Scoreboard } from "./components/Scoreboard";
 import { ServerSelect } from "./components/ServerSelect";
 import { SmartImage } from "./components/SmartImage";
-import type { Catalog, Entry } from "./game/catalog";
+import { isWin } from "./game/catalog";
 import type { Mode } from "./game/modes";
 import { recordScore } from "./game/scores";
-import { loadGame, loadUsername, saveGame, saveUsername } from "./game/storage";
+import { loadUsername, saveUsername } from "./game/storage";
+import { useGame } from "./game/useGame";
 
 /** Your screenshot is on top. If the file is missing, the browser shows the drawing. */
 const SCENE = `url("${import.meta.env.BASE_URL}images/giran.webp"), url("${giranDrawing}")`;
-
-function useGame<T extends Entry>(catalog: Catalog<T>) {
-  const [game, setGame] = useState(() => loadGame(catalog));
-  useEffect(() => saveGame(catalog, game), [catalog, game]);
-  return [game, setGame] as const;
-}
 
 export function App() {
   const [username, setUsername] = useState(loadUsername);
@@ -37,17 +33,24 @@ export function App() {
     changeUser(null);
   }
 
-  if (username === null) return <LoginPage onLogin={changeUser} />;
-  if (!playing) {
+  if (username === null || !playing) {
     return (
-      <ServerSelect
-        initialMode={mode}
-        onSelect={(selected) => {
-          setMode(selected);
-          setPlaying(true);
-        }}
-        onCancel={logout}
-      />
+      <>
+        {username === null ? (
+          <LoginPage onLogin={changeUser} />
+        ) : (
+          <ServerSelect
+            initialMode={mode}
+            onSelect={(selected) => {
+              setMode(selected);
+              setPlaying(true);
+            }}
+            onCancel={logout}
+          />
+        )}
+        {/* One element for both pages, so the music does not start again after the login. */}
+        <MenuMusic />
+      </>
     );
   }
   return (
@@ -68,8 +71,12 @@ interface GamePageProps {
 }
 
 function GamePage({ mode, username, onChangeMode, onLogout }: GamePageProps) {
-  const [classGame, setClassGame] = useGame(CLASS_GAME);
-  const [itemGame, setItemGame] = useGame(ITEM_GAME);
+  const [classGame, setClassGame] = useGame(CLASS_GAME, (guess, answer) =>
+    isWin(CLASS_GAME, guess, answer),
+  );
+  const [itemGame, setItemGame] = useGame(ITEM_GAME, (guess, answer) =>
+    isWin(ITEM_GAME, guess, answer),
+  );
   const [win, setWin] = useState<{ guesses: number } | null>(null);
 
   function onWin(guesses: number) {
@@ -131,6 +138,12 @@ function GamePage({ mode, username, onChangeMode, onLogout }: GamePageProps) {
               "Vypočuj si hudbu a uhádni, v ktorom meste hrá."}
             {mode === "practice" &&
               "Uhádni náhodnú 2nd class z Lineage 2. Tréning nemení tvoje štatistiky."}
+            {mode !== "practice" && (
+              <span className="mt-1.5 block text-sm text-label">
+                Všetci hráči hádajú to isté. Nová hádanka začína každú celú
+                hodinu.
+              </span>
+            )}
           </p>
           {mode === "classes" && (
             <MainGame
