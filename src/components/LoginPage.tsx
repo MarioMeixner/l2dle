@@ -1,7 +1,12 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import { cleanUsername, MAX_USERNAME } from '../game/storage'
 
-export const SCREEN = { '--login-screen': `url("${import.meta.env.BASE_URL}images/login-screen.jpeg")` } as CSSProperties
+/**
+ * The URL must be absolute. The browser resolves a relative URL in a CSS variable from the
+ * stylesheet, and in the production build the stylesheet is in `assets/`.
+ */
+const SCREEN_URL = new URL(`${import.meta.env.BASE_URL}images/login-screen.jpeg`, document.baseURI).href
+export const SCREEN = { '--login-screen': `url("${SCREEN_URL}")` } as CSSProperties
 
 /** The panel covers the ID and PWD panel that is part of the picture. */
 export function LoginPage({ onLogin }: { onLogin: (username: string) => void }) {
