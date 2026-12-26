@@ -20,15 +20,3 @@ export const ItemIcon = ({ entry, className }: { entry: Item; className: string 
     placeholder={<ItemPlaceholder item={entry} />}
   />
 )
-
-/** The item icon in a large slot, for the victory card. */
-export const ItemCard = ({ entry }: { entry: Item }) => (
-  <div className="item-stage hero-reveal relative grid min-h-64 place-items-center overflow-hidden">
-    <div className="relative size-32">
-      <div className="logo-halo halo-reveal absolute -inset-1/2 rounded-full" />
-      <div className="logo logo-reveal relative h-full w-full">
-        <ItemIcon entry={entry} className="slot h-full w-full" />
-      </div>
-    </div>
-  </div>
-)

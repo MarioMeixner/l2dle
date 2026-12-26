@@ -358,23 +358,17 @@
     animation-delay: calc(var(--i) * 260ms);
   }
 
-  .hero-reveal {
-    animation: hero 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  }
-  .item-stage {
-    background: radial-gradient(circle, #2f4166, #0c0f1a 70%);
-  }
   .logo {
     filter: drop-shadow(0 0 10px rgb(255 214 130 / 0.75));
   }
   .logo-reveal {
-    animation: logo 1300ms cubic-bezier(0.2, 0.9, 0.3, 1) 1000ms backwards;
+    animation: logo 1300ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
   }
   .logo-halo {
     background: radial-gradient(circle, rgb(255 226 160 / 0.75), rgb(255 200 100 / 0.25) 45%, transparent 70%);
   }
   .halo-reveal {
-    animation: halo 1500ms ease-out 1000ms backwards;
+    animation: halo 1500ms ease-out backwards;
   }
 }
 
@@ -398,17 +392,6 @@
   100% {
     transform: perspective(500px) rotateX(0);
     background-color: var(--tile);
-  }
-}
-@keyframes hero {
-  from {
-    opacity: 0;
-    filter: brightness(0);
-    transform: scale(1.06);
-  }
-  60% {
-    opacity: 1;
-    filter: brightness(0.35);
   }
 }
 @keyframes logo {

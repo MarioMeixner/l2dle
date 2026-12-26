@@ -1,5 +1,5 @@
 import { ClassIcon } from './components/ClassIcon'
-import { ItemCard, ItemIcon } from './components/ItemIcon'
+import { ItemIcon } from './components/ItemIcon'
 import { CLASSES } from './data/classes'
 import { ITEMS } from './data/items'
 import { createCatalog } from './game/catalog'
@@ -36,7 +36,6 @@ export const ITEM_GAME = createCatalog({
   results: ['exact', 'wrong'],
   compare: compareItems,
   Icon: ItemIcon,
-  Card: ItemCard,
   text: {
     share: 'L2dle itemy',
     intro: 'Uhádni zbraň, výzbroj alebo šperk od No grade po S grade. Šípka ukazuje, či je hľadaná hodnota vyššia alebo nižšia.',
