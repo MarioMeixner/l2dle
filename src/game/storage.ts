@@ -1,20 +1,20 @@
 import type { Catalog } from './catalog'
-import { hourlySlug, puzzleNumber, utcHour } from './puzzle'
+import { dailySlug, puzzleNumber, utcDay } from './puzzle'
 import { EMPTY_STATS, type Stats } from './stats'
 
 /** The storage needs only the key and the check for a known slug. */
 type Source = Pick<Catalog, 'storageKey'> & { find: (slug: string) => unknown }
 
 /** A source of puzzles that are the same for all players. */
-export type HourlySource = Source & Pick<Catalog, 'slugs'>
+export type DailySource = Source & Pick<Catalog, 'slugs'>
 
 export interface MainGame {
-  /** Number of the hour of this puzzle. */
+  /** Number of the day of this puzzle. */
   puzzle: number
   answer: string
   guesses: string[]
-  /** Hour of the last guess. After a win, the next puzzle is available in a different hour. */
-  hour?: number
+  /** Day of the last guess. After a win, the next puzzle is available on a different day. */
+  day?: number
 }
 
 export type PracticeGame = Omit<MainGame, 'puzzle'>
@@ -95,26 +95,30 @@ const cleanGuesses = (source: Source, value: unknown): string[] =>
     ? [...new Set(value.filter((s): s is string => typeof s === 'string' && !!source.find(s)))]
     : []
 
-const cleanHour = (value: unknown): number | undefined => (Number.isInteger(value) ? (value as number) : undefined)
+const cleanDay = (value: unknown): number | undefined => (Number.isInteger(value) ? (value as number) : undefined)
 
 const isPuzzle = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1
 
-/** The puzzle of this hour. It is the same for all players. */
-export const newGame = (source: HourlySource, hour: number = utcHour()): MainGame => ({
-  puzzle: puzzleNumber(hour),
-  answer: hourlySlug(source.slugs, source.storageKey, hour),
+/** The puzzle of this day. It is the same for all players. */
+export const newGame = (source: DailySource, day: number = utcDay()): MainGame => ({
+  puzzle: puzzleNumber(day),
+  answer: dailySlug(source.slugs, source.storageKey, day),
   guesses: [],
 })
 
-/** The saved game can be from an earlier hour. `useGame` replaces it if necessary. */
-export function loadGame(source: HourlySource): MainGame {
+/** The saved game can be from an earlier day. `useGame` replaces it if necessary. */
+export function loadGame(source: DailySource): MainGame {
   const saved = read(playerKey(`${source.storageKey}:game`))
-  return isPuzzle(saved?.puzzle) && typeof saved.answer === 'string' && source.slugs.includes(saved.answer)
+  // A game with an hour is from the version with hourly puzzles, which had different puzzle numbers.
+  return isPuzzle(saved?.puzzle) &&
+    saved.hour === undefined &&
+    typeof saved.answer === 'string' &&
+    source.slugs.includes(saved.answer)
     ? {
         puzzle: saved.puzzle,
         answer: saved.answer,
         guesses: cleanGuesses(source, saved.guesses),
-        hour: cleanHour(saved.hour),
+        day: cleanDay(saved.day),
       }
     : newGame(source)
 }
@@ -125,7 +129,7 @@ export const saveGame = (source: Source, game: MainGame): void =>
 export function loadPractice(source: Source): PracticeGame | null {
   const saved = read(playerKey(`${source.storageKey}:practice`))
   return typeof saved?.answer === 'string' && source.find(saved.answer)
-    ? { answer: saved.answer, guesses: cleanGuesses(source, saved.guesses), hour: cleanHour(saved.hour) }
+    ? { answer: saved.answer, guesses: cleanGuesses(source, saved.guesses), day: cleanDay(saved.day) }
     : null
 }
 

@@ -13,9 +13,9 @@ create table public.wins (
   )
 );
 
--- One win for each player, mode and hour, as in the game.
-create unique index wins_one_each_hour
-  on public.wins (mode, lower(name), date_trunc('hour', created_at at time zone 'utc'));
+-- One win for each player, mode and UTC day, as in the game.
+create unique index wins_one_each_day
+  on public.wins (mode, lower(name), date_trunc('day', created_at at time zone 'utc'));
 create index wins_created_at on public.wins (created_at);
 
 alter table public.wins enable row level security;

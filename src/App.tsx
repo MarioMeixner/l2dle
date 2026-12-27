@@ -168,8 +168,8 @@ function GamePage({
               "Uhádni náhodnú 2nd class z Lineage 2. Tréning nemení tvoje štatistiky."}
             {mode !== "practice" && (
               <span className="mt-1.5 block text-sm text-label">
-                Všetci hráči hádajú to isté. Nová hádanka začína každú celú
-                hodinu.
+                Všetci hráči hádajú to isté. Nová hádanka začína každý deň o
+                polnoci UTC.
               </span>
             )}
           </p>

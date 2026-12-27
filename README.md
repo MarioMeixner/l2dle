@@ -29,6 +29,8 @@ The table for all players uses Supabase:
 2. Copy `.env.example` to `.env.local`. Set the project URL and the publishable key.
 3. Build the site again. If a different computer builds the site, set the two variables there.
 
+If the project has the old index `wins_one_each_hour`, run `supabase/one-win-each-day.sql` one time. A new project does not need it.
+
 Without the two variables, the table shows only the players of the same browser.
 
 The server gets the username, the mode, the number of guesses and the time of each win. There are no passwords, so a person can send a false score or use the name of a different player.
@@ -116,10 +118,10 @@ Floran and Schuttgart are not in the quiz.
 - Some items have the same attributes, for example Square Shield and Plate Shield. Each of them wins.
 - Lines with `TODO: verify` have a weapon value that the source does not confirm.
 - A test makes sure that no two classes have the same attribute combination.
-- All players have the same puzzle in the same UTC hour. The browser calculates the answer from the hour, so no server is necessary. "Tréning" is different: its answers are random for each player.
-- A new puzzle starts at the start of each hour. A puzzle that is not solved then ends, and its guesses are gone.
-- After a win, a button opens the next mode that the player did not solve in this hour. "Tréning" is not included.
-- Each mode permits one win in each hour. The limit is only in the browser.
+- All players have the same puzzle on the same UTC day. The browser calculates the answer from the day, so no server is necessary. "Tréning" is different: its answers are random for each player.
+- A new puzzle starts each day at midnight UTC. A puzzle that is not solved then ends, and its guesses are gone.
+- After a win, a button opens the next mode that the player did not solve today. "Tréning" is not included.
+- Each mode, also "Tréning", permits one win on each UTC day. The browser applies this limit.
 - Each answer occurs one time in each cycle. The same answer does not occur two times in a row.
 - If you add, remove or move an entry in the data, the answers change. Players with an old version of the page then have a different puzzle until they reload it.
 

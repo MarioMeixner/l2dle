@@ -8,12 +8,12 @@ import { findTown } from '../src/data/towns'
 import { musicSource } from '../src/game/music'
 import { loadScores } from '../src/game/scores'
 import { getEntry } from '../src/game/catalog'
-import { puzzleNumber, utcHour } from '../src/game/puzzle'
+import { DAY_MS, puzzleNumber, utcDay } from '../src/game/puzzle'
 import { loadGame, loadPractice, loadStats, loadUsername, newGame, saveGame, saveUsername } from '../src/game/storage'
 
 const NOON = Date.UTC(2027, 0, 10, 12)
-const PUZZLE = puzzleNumber(utcHour(NOON))
-const answer = getClass(newGame(CLASS_GAME, utcHour(NOON)).answer)
+const PUZZLE = puzzleNumber(utcDay(NOON))
+const answer = getClass(newGame(CLASS_GAME, utcDay(NOON)).answer)
 const wrong = getClass(answer.slug === 'gladiator' ? 'tyrant' : 'gladiator')
 
 beforeEach(() => {
@@ -34,9 +34,9 @@ async function start(user: ReturnType<typeof setup>, mode = 'Classy') {
   await user.click(screen.getByRole('button', { name: 'OK' }))
 }
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
-/** Moves the clock to the next hour. The countdown then reads the new time. */
-async function nextHour() {
-  vi.setSystemTime(Math.ceil((Date.now() + 1) / 3_600_000) * 3_600_000)
+/** Moves the clock to the next day. The countdown then reads the new time. */
+async function nextDay() {
+  vi.setSystemTime(Math.ceil((Date.now() + 1) / DAY_MS) * DAY_MS)
   await wait(1000)
 }
 
@@ -97,13 +97,13 @@ test('practice win does not change the stats or the main game', async () => {
   expect(loadStats(CLASS_GAME).solved).toBe(0)
   expect(loadGame(CLASS_GAME)).toEqual({ puzzle: PUZZLE, answer: answer.slug, guesses: [] })
   expect(screen.queryByRole('button', { name: 'Hrať ďalšiu classu' })).toBeNull()
-  await nextHour()
+  await nextDay()
   await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu classu' }))
   expect(loadPractice(CLASS_GAME)!.answer).not.toBe(target.slug)
   expect(input()).toBeTruthy()
 })
 
-test('one win in each hour, also after a reload', async () => {
+test('one win on each day, also after a reload', async () => {
   const user = setup()
   render(<App />)
   await start(user)
@@ -111,16 +111,16 @@ test('one win in each hour, also after a reload', async () => {
     expect(screen.getByText(`Hádanka #${puzzle}`)).toBeTruthy()
     await user.type(input(), `${getClass(loadGame(CLASS_GAME).answer).name}{Enter}`)
     await wait(3000)
-    expect(screen.getByRole('timer').textContent).toMatch(/^Ďalšia hádanka za 59:\d\d$/)
+    expect(screen.getByRole('timer').textContent).toMatch(/^Ďalšia hádanka za (11|23):59:\d\d$/)
     cleanup()
     render(<App />)
     await start(user)
     expect(screen.queryByRole('button', { name: 'Hrať ďalšiu classu' })).toBeNull()
-    await nextHour()
+    await nextDay()
     await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu classu' }))
   }
   expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: PUZZLE + 3, guesses: [] })
-  expect(loadStats(CLASS_GAME)).toMatchObject({ solved: 3, streak: 1, totalGuesses: 3 })
+  expect(loadStats(CLASS_GAME)).toMatchObject({ solved: 3, streak: 3, totalGuesses: 3 })
 })
 
 test('items: a guess, a win and separate stats', async () => {
@@ -139,7 +139,7 @@ test('items: a guess, a win and separate stats', async () => {
   expect(screen.getByRole('heading', { name: target.name })).toBeTruthy()
   expect(loadStats(ITEM_GAME)).toMatchObject({ solved: 1, totalGuesses: 2 })
   expect(loadStats(CLASS_GAME).solved).toBe(0)
-  await nextHour()
+  await nextDay()
   await user.click(screen.getByRole('button', { name: 'Hrať ďalší item' }))
   expect(loadGame(ITEM_GAME)).toMatchObject({ puzzle: PUZZLE + 1, guesses: [] })
 })
@@ -195,7 +195,7 @@ test('server list: decoration does nothing, Enter starts the mode, Cancel opens 
   expect(loadUsername()).toBeNull()
 })
 
-test('all players get the same puzzle, and a new hour replaces a puzzle that is not solved', async () => {
+test('all players get the same puzzle, and a new day replaces a puzzle that is not solved', async () => {
   const user = setup()
   render(<App />)
   await start(user)
@@ -207,25 +207,25 @@ test('all players get the same puzzle, and a new hour replaces a puzzle that is 
   await user.type(input(), `${wrong.name}{Enter}`)
   expect(screen.getByRole('region', { name: 'Tvoje tipy' })).toBeTruthy()
 
-  const next = newGame(CLASS_GAME, utcHour(NOON) + 1)
-  await nextHour()
+  const next = newGame(CLASS_GAME, utcDay(NOON) + 1)
+  await nextDay()
   expect(screen.getByText(`Hádanka #${PUZZLE + 1}`)).toBeTruthy()
   expect(screen.queryByRole('region', { name: 'Tvoje tipy' })).toBeNull()
   expect(loadGame(CLASS_GAME)).toEqual(next)
 
-  // The first player also has a game from the previous hour.
+  // The first player also has a game from the previous day.
   await user.click(screen.getByRole('button', { name: 'Odhlásiť sa' }))
   await user.type(screen.getByRole('textbox', { name: 'ID' }), 'mdfk{Enter}')
   await start(user)
   expect(loadGame(CLASS_GAME)).toEqual(next)
 })
 
-test('after a win, the button opens the next mode that is not solved in this hour', async () => {
+test('after a win, the button opens the next mode that is not solved today', async () => {
   const user = setup()
   const nextMode = () => screen.queryByRole('button', { name: /^Ďalší mód/ })
-  // The items have a win from the previous hour, so their new puzzle is not solved.
-  const old = newGame(ITEM_GAME, utcHour(NOON) - 1)
-  saveGame(ITEM_GAME, { ...old, guesses: [old.answer], hour: utcHour(NOON) - 1 })
+  // The items have a win from the previous day, so their new puzzle is not solved.
+  const old = newGame(ITEM_GAME, utcDay(NOON) - 1)
+  saveGame(ITEM_GAME, { ...old, guesses: [old.answer], day: utcDay(NOON) - 1 })
   render(<App />)
   await start(user)
   expect(nextMode()).toBeNull()
@@ -245,6 +245,6 @@ test('after a win, the button opens the next mode that is not solved in this hou
   expect(screen.getByRole('timer')).toBeTruthy()
   expect(nextMode()).toBeNull()
 
-  await nextHour()
+  await nextDay()
   expect(nextMode()!.textContent).toBe('Ďalší mód: Classy')
 })

@@ -1,5 +1,5 @@
 import { findTown } from '../data/towns'
-import type { HourlySource } from './storage'
+import type { DailySource } from './storage'
 
 /** Town slug -> URL of the audio file. */
 export type Tracks = Readonly<Record<string, string>>
@@ -19,7 +19,7 @@ export const TRACKS = tracksFromFiles(
 )
 
 /** The answer and the guesses are town slugs. Only a town with a file can be the answer. */
-export const musicSource = (tracks: Tracks = TRACKS): HourlySource => ({
+export const musicSource = (tracks: Tracks = TRACKS): DailySource => ({
   storageKey: 'l2dle:music',
   slugs: Object.keys(tracks).sort(),
   find: findTown,

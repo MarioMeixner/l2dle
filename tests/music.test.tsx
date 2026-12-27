@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { MusicGame } from '../src/components/MusicGame'
 import { TOWNS } from '../src/data/towns'
 import { musicSource, TRACKS as FILES, tracksFromFiles } from '../src/game/music'
-import { puzzleNumber, utcHour } from '../src/game/puzzle'
+import { puzzleNumber, utcDay } from '../src/game/puzzle'
 import { loadGame, saveGame } from '../src/game/storage'
 
 beforeEach(() => localStorage.clear())
@@ -14,8 +14,8 @@ afterEach(() => {
 })
 
 const TRACKS = { giran: '/giran.mp3', aden: '/aden.mp3' }
-/** With two tracks, the answer is Aden in even hours and Giran in odd hours. */
-const HOUR = Date.UTC(2027, 0, 10, 13)
+/** With two tracks, the answer is Aden on even days and Giran on odd days. */
+const DAY = Date.UTC(2027, 0, 11, 13)
 const town = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(`^${name}`) })
 
 test('each of the 15 towns has a music file', () => {
@@ -28,7 +28,7 @@ test('only files with the name of a track are in the quiz', () => {
 })
 
 test('wrong guess, reload, win and next track', async () => {
-  vi.useFakeTimers({ now: HOUR, shouldAdvanceTime: true })
+  vi.useFakeTimers({ now: DAY, shouldAdvanceTime: true })
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   const view = render(<MusicGame tracks={TRACKS} />)
   await user.click(town('Dion'))
@@ -43,10 +43,10 @@ test('wrong guess, reload, win and next track', async () => {
   expect(screen.getByText('uhádnuté na 2. pokus')).toBeTruthy()
 
   expect(screen.getByRole('timer')).toBeTruthy()
-  vi.setSystemTime(HOUR + 3_600_000)
+  vi.setSystemTime(DAY + 86_400_000)
   await act(() => vi.advanceTimersByTimeAsync(1000))
   await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu hudbu' }))
-  expect(loadGame(musicSource(TRACKS))).toEqual({ puzzle: puzzleNumber(utcHour(HOUR)) + 1, answer: 'aden', guesses: [] })
+  expect(loadGame(musicSource(TRACKS))).toEqual({ puzzle: puzzleNumber(utcDay(DAY)) + 1, answer: 'aden', guesses: [] })
   expect(container.querySelector('audio')!.getAttribute('src')).toBe('/aden.mp3')
   expect(town('Dion').disabled).toBe(false)
 })

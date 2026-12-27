@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
-import { hourlySlug, puzzleNumber, randomSlug, utcDay, utcHour } from '../src/game/puzzle'
+import { dailySlug, puzzleNumber, randomSlug, utcDay } from '../src/game/puzzle'
 
 test('the day changes at UTC midnight', () => {
   const midnight = Date.UTC(2027, 0, 1)
@@ -16,8 +16,8 @@ test.each([CLASS_GAME, ITEM_GAME])('$storageKey: each answer is possible, but no
 })
 
 test.each([CLASS_GAME, ITEM_GAME])('$storageKey: each cycle has all answers, and no answer repeats immediately', ({ slugs, storageKey }) => {
-  const start = Math.ceil(utcHour(Date.UTC(2027, 0, 1)) / slugs.length) * slugs.length
-  const answers = Array.from({ length: slugs.length * 40 }, (_, i) => hourlySlug(slugs, storageKey, start + i))
+  const start = Math.ceil(utcDay(Date.UTC(2027, 0, 1)) / slugs.length) * slugs.length
+  const answers = Array.from({ length: slugs.length * 40 }, (_, i) => dailySlug(slugs, storageKey, start + i))
   for (let i = 0; i < answers.length; i += slugs.length) {
     expect(new Set(answers.slice(i, i + slugs.length)).size).toBe(slugs.length)
   }
@@ -25,19 +25,19 @@ test.each([CLASS_GAME, ITEM_GAME])('$storageKey: each cycle has all answers, and
   expect(answers.slice(0, slugs.length)).not.toEqual(answers.slice(slugs.length, slugs.length * 2))
 })
 
-test('the answer of an hour is fixed, so all browsers agree', () => {
-  const hour = utcHour(Date.UTC(2027, 0, 10, 12))
-  expect(puzzleNumber(hour)).toBe(373)
-  expect([CLASS_GAME, ITEM_GAME].map((game) => hourlySlug(game.slugs, game.storageKey, hour))).toMatchInlineSnapshot(`
+test('the answer of a day is fixed, so all browsers agree', () => {
+  const day = utcDay(Date.UTC(2027, 0, 10, 12))
+  expect(puzzleNumber(day)).toBe(16)
+  expect([CLASS_GAME, ITEM_GAME].map((game) => dailySlug(game.slugs, game.storageKey, day))).toMatchInlineSnapshot(`
     [
-      "abyss-walker",
-      "ring-of-queen-ant",
+      "warcryer",
+      "necklace-of-valakas",
     ]
   `)
 })
 
 test('a short list alternates, and an empty list has no answer', () => {
-  expect([0, 1, 2].map((hour) => hourlySlug(['a', 'b'], 'x', hour))).toEqual(['a', 'b', 'a'])
-  expect(hourlySlug(['a'], 'x', 5)).toBe('a')
-  expect(hourlySlug([], 'x', 5)).toBe('')
+  expect([0, 1, 2].map((day) => dailySlug(['a', 'b'], 'x', day))).toEqual(['a', 'b', 'a'])
+  expect(dailySlug(['a'], 'x', 5)).toBe('a')
+  expect(dailySlug([], 'x', 5)).toBe('')
 })

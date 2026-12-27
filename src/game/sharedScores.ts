@@ -31,7 +31,7 @@ export async function fetchSharedScores(mode: ScoreMode): Promise<SharedScore[]>
   return (await response.json()) as SharedScore[]
 }
 
-/** The server sets the time. It keeps one win for each player, mode and hour, so a repeated request is safe. */
+/** The server sets the time. It keeps one win for each player, mode and day, so a repeated request is safe. */
 export async function sendSharedScore(mode: ScoreMode, name: string, guesses: number): Promise<void> {
   const response = await request('wins', { method: 'POST', body: JSON.stringify({ mode, name, guesses }) })
   if (!response.ok && response.status !== CONFLICT) throw new Error(`Scores: HTTP ${response.status}`)

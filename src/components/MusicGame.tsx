@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { findTown, TOWNS } from '../data/towns'
 import { musicSource, TRACKS, type Tracks } from '../game/music'
-import { puzzleNumber, utcHour } from '../game/puzzle'
+import { puzzleNumber, utcDay } from '../game/puzzle'
 import { newGame, type MainGame } from '../game/storage'
 import { useGame } from '../game/useGame'
 import { NextPuzzle } from './NextPuzzle'
@@ -103,7 +103,7 @@ function Round({ src, game, autoPlay, onGuess, onNext, children }: RoundProps) {
           guesses={guesses.length}
           headingRef={headingRef}
         >
-          <NextPuzzle hour={game.hour} label="Hrať ďalšiu hudbu" onNext={onNext} />
+          <NextPuzzle day={game.day} label="Hrať ďalšiu hudbu" onNext={onNext} />
           {children}
         </VictoryCard>
       )}
@@ -174,10 +174,10 @@ export function MusicGame({ tracks = TRACKS, onWin, children }: Props) {
       // The browser permits sound only after a click, so only the button for the next puzzle starts the music.
       autoPlay={startedPuzzle === game.puzzle}
       onGuess={(slug) => {
-        // The hour changed immediately before this guess, so the guess is too late.
+        // The day changed immediately before this guess, so the guess is too late.
         if (game.puzzle !== puzzleNumber()) return setGame(newGame(source))
         const guesses = [...game.guesses, slug]
-        setGame({ ...game, guesses, hour: utcHour() })
+        setGame({ ...game, guesses, day: utcDay() })
         if (slug === game.answer) onWin?.(guesses.length)
       }}
       onNext={() => {

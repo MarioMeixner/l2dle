@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
-import { HOUR_MS, utcHour } from '../game/puzzle'
+import { DAY_MS, utcDay } from '../game/puzzle'
 
 interface Props {
-  /** Hour of the win. The next puzzle is available in a different hour. */
-  hour: number | undefined
+  /** Day of the win. The next puzzle is available on a different day. */
+  day: number | undefined
   label: string
   onNext: () => void
 }
 
+const twoDigits = (value: number): string => String(value).padStart(2, '0')
+
 /** The button for the next puzzle, or the time that remains until it is available. */
-export function NextPuzzle({ hour, label, onNext }: Props) {
+export function NextPuzzle({ day, label, onNext }: Props) {
   const [now, setNow] = useState(() => Date.now())
-  const waiting = utcHour(now) === hour
+  const waiting = utcDay(now) === day
 
   useEffect(() => {
     if (!waiting) return
@@ -28,12 +30,12 @@ export function NextPuzzle({ hour, label, onNext }: Props) {
       </div>
     )
   }
-  const seconds = Math.ceil((HOUR_MS - (now % HOUR_MS)) / 1000)
+  const seconds = Math.ceil((DAY_MS - (now % DAY_MS)) / 1000)
   return (
     <p role="timer">
       Ďalšia hádanka za{' '}
       <span className="font-bold text-gold tabular-nums">
-        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+        {Math.floor(seconds / 3600)}:{twoDigits(Math.floor(seconds / 60) % 60)}:{twoDigits(seconds % 60)}
       </span>
     </p>
   )

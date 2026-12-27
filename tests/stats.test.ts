@@ -33,11 +33,16 @@ test('the game survives a reload', () => {
   expect(loadGame(CLASS_GAME)).toEqual({ puzzle: 5, answer: 'gladiator', guesses: ['tyrant'] })
 })
 
-test('a saved game without an answer starts the puzzle of this hour', () => {
+test('a saved game without an answer starts the puzzle of today', () => {
   localStorage.setItem('l2dle:game', '{"puzzle":3,"guesses":["tyrant"]}')
   const game = loadGame(CLASS_GAME)
   expect(game).toMatchObject({ puzzle: puzzleNumber(), guesses: [] })
   expect(CLASS_GAME.find(game.answer)).toBeTruthy()
+})
+
+test('a saved game from the version with hourly puzzles is not used', () => {
+  localStorage.setItem('l2dle:game', '{"puzzle":35,"answer":"gladiator","guesses":["gladiator"],"hour":499000}')
+  expect(loadGame(CLASS_GAME)).toMatchObject({ puzzle: puzzleNumber(), guesses: [] })
 })
 
 test('stats survive a reload', () => {

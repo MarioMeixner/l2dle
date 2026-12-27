@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { isWin, type Catalog, type Entry } from '../game/catalog'
-import { puzzleNumber, utcDay, utcHour } from '../game/puzzle'
+import { puzzleNumber, utcDay } from '../game/puzzle'
 import { shareText } from '../game/share'
 import { currentStreak, recordWin } from '../game/stats'
 import { loadStats, newGame, saveStats, type MainGame as GameState } from '../game/storage'
@@ -57,10 +57,10 @@ export function MainGame<T extends Entry>({ catalog, game, onChange, onWin, chil
   const [stats, setStats] = useState(() => loadStats(catalog))
 
   function onGuess(slug: string) {
-    // The hour changed immediately before this guess, so the guess is too late.
+    // The day changed immediately before this guess, so the guess is too late.
     if (puzzle !== puzzleNumber()) return onChange(newGame(catalog))
     const next = [...guesses, slug]
-    onChange({ puzzle, answer, guesses: next, hour: utcHour() })
+    onChange({ puzzle, answer, guesses: next, day: utcDay() })
     if (isWin(catalog, slug, answer)) {
       // Read again: a different tab can have newer stats.
       const updated = recordWin(loadStats(catalog), utcDay(), next.length)
@@ -88,7 +88,7 @@ export function MainGame<T extends Entry>({ catalog, game, onChange, onWin, chil
         ))}
       </dl>
       <NextPuzzle
-        hour={game.hour}
+        day={game.day}
         label={catalog.text.next}
         onNext={() => onChange(newGame(catalog))}
       />
