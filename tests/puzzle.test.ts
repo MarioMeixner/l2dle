@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
-import { dailySlug, puzzleNumber, randomSlug, utcDay } from '../src/game/puzzle'
+import { dailySlug, puzzleNumber, puzzleRound, randomSlug, utcDay } from '../src/game/puzzle'
 
 test('the day changes at UTC midnight', () => {
   const midnight = Date.UTC(2027, 0, 1)
@@ -27,11 +27,11 @@ test.each([CLASS_GAME, ITEM_GAME])('$storageKey: each cycle has all answers, and
 
 test('the answer of a day is fixed, so all browsers agree', () => {
   const day = utcDay(Date.UTC(2027, 0, 10, 12))
-  expect(puzzleNumber(day)).toBe(16)
-  expect([CLASS_GAME, ITEM_GAME].map((game) => dailySlug(game.slugs, game.storageKey, day))).toMatchInlineSnapshot(`
+  expect(puzzleNumber(day)).toBe(17)
+  expect([CLASS_GAME, ITEM_GAME].map((game) => dailySlug(game.slugs, game.storageKey, puzzleRound(day)))).toMatchInlineSnapshot(`
     [
-      "warcryer",
-      "necklace-of-valakas",
+      "abyss-walker",
+      "sages-worn-gloves",
     ]
   `)
 })

@@ -9,7 +9,7 @@ import { musicSource } from '../src/game/music'
 import { loadScores } from '../src/game/scores'
 import { getEntry } from '../src/game/catalog'
 import { DAY_MS, puzzleNumber, utcDay } from '../src/game/puzzle'
-import { loadGame, loadPractice, loadStats, loadUsername, newGame, saveGame, saveUsername } from '../src/game/storage'
+import { loadGame, loadPractice, loadStats, loadUsername, newGame, saveGame, savePractice, saveUsername } from '../src/game/storage'
 
 const NOON = Date.UTC(2027, 0, 10, 12)
 const PUZZLE = puzzleNumber(utcDay(NOON))
@@ -247,4 +247,25 @@ test('after a win, the button opens the next mode that is not solved today', asy
 
   await nextDay()
   expect(nextMode()!.textContent).toBe('Ďalší mód: Classy')
+})
+
+test('a refresh gives a new puzzle on the same day, also after a win', async () => {
+  const user = setup()
+  // A win from the version before the refresh: the previous puzzle, but the same UTC day.
+  const day = utcDay(NOON)
+  const old = newGame(CLASS_GAME, day - 1)
+  saveGame(CLASS_GAME, { ...old, guesses: [old.answer], day })
+  savePractice(CLASS_GAME, { answer: wrong.slug, guesses: [wrong.slug], day })
+  render(<App />)
+  await start(user)
+  await user.click(screen.getByRole('button', { name: 'Hrať ďalšiu classu' }))
+  expect(loadGame(CLASS_GAME)).toEqual({ puzzle: PUZZLE, answer: answer.slug, guesses: [] })
+  expect(answer.slug).not.toBe(old.answer)
+  await user.type(input(), `${answer.name}{Enter}`)
+  await wait(3000)
+  expect(screen.getByRole('timer')).toBeTruthy()
+
+  await user.click(screen.getByRole('button', { name: 'Výber módu' }))
+  await start(user, 'Tréning')
+  expect(screen.getByRole('button', { name: 'Hrať ďalšiu classu' })).toBeTruthy()
 })

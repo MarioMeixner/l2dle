@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { findTown, TOWNS } from '../data/towns'
 import { musicSource, TRACKS, type Tracks } from '../game/music'
-import { puzzleNumber, utcDay } from '../game/puzzle'
+import { puzzleNumber, puzzleRound } from '../game/puzzle'
 import { newGame, type MainGame } from '../game/storage'
 import { useGame } from '../game/useGame'
 import { NextPuzzle } from './NextPuzzle'
@@ -177,7 +177,7 @@ export function MusicGame({ tracks = TRACKS, onWin, children }: Props) {
         // The day changed immediately before this guess, so the guess is too late.
         if (game.puzzle !== puzzleNumber()) return setGame(newGame(source))
         const guesses = [...game.guesses, slug]
-        setGame({ ...game, guesses, day: utcDay() })
+        setGame({ ...game, guesses, day: puzzleRound() })
         if (slug === game.answer) onWin?.(guesses.length)
       }}
       onNext={() => {

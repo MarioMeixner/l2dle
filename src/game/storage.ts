@@ -1,5 +1,5 @@
 import type { Catalog } from './catalog'
-import { dailySlug, puzzleNumber, utcDay } from './puzzle'
+import { dailySlug, puzzleNumber, puzzleRound, utcDay } from './puzzle'
 import { EMPTY_STATS, type Stats } from './stats'
 
 /** The storage needs only the key and the check for a known slug. */
@@ -9,11 +9,11 @@ type Source = Pick<Catalog, 'storageKey'> & { find: (slug: string) => unknown }
 export type DailySource = Source & Pick<Catalog, 'slugs'>
 
 export interface MainGame {
-  /** Number of the day of this puzzle. */
+  /** Number of this puzzle. All players have the same number. */
   puzzle: number
   answer: string
   guesses: string[]
-  /** Day of the last guess. After a win, the next puzzle is available on a different day. */
+  /** `puzzleRound` of the last guess. After a win, the next puzzle is available in a different round. */
   day?: number
 }
 
@@ -102,7 +102,7 @@ const isPuzzle = (value: unknown): value is number => Number.isInteger(value) &&
 /** The puzzle of this day. It is the same for all players. */
 export const newGame = (source: DailySource, day: number = utcDay()): MainGame => ({
   puzzle: puzzleNumber(day),
-  answer: dailySlug(source.slugs, source.storageKey, day),
+  answer: dailySlug(source.slugs, source.storageKey, puzzleRound(day)),
   guesses: [],
 })
 

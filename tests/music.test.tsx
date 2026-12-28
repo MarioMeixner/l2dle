@@ -14,8 +14,8 @@ afterEach(() => {
 })
 
 const TRACKS = { giran: '/giran.mp3', aden: '/aden.mp3' }
-/** With two tracks, the answer is Aden on even days and Giran on odd days. */
-const DAY = Date.UTC(2027, 0, 11, 13)
+/** With two tracks, the answer is Aden in even rounds and Giran in odd rounds. */
+const DAY = Date.UTC(2027, 0, 10, 13)
 const town = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(`^${name}`) })
 
 test('each of the 15 towns has a music file', () => {
