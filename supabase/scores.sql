@@ -6,10 +6,10 @@ create table public.wins (
   name text not null check (char_length(name) between 1 and 16 and name = btrim(name)),
   guesses integer not null,
   created_at timestamptz not null default now(),
-  -- The limits are the number of classes, items and towns.
+  -- The limits are the number of classes, items and towns. In the mode `skills`, the player guesses a class.
   constraint wins_mode_guesses check (
     guesses >= 1
-    and guesses <= case mode when 'classes' then 31 when 'items' then 183 when 'music' then 15 else 0 end
+    and guesses <= case mode when 'classes' then 31 when 'items' then 183 when 'music' then 15 when 'skills' then 31 else 0 end
   )
 );
 

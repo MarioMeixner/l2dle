@@ -6,6 +6,8 @@ import { CLASS_GAME, ITEM_GAME } from '../src/catalogs'
 import { getClass } from '../src/data/classes'
 import { findTown } from '../src/data/towns'
 import { musicSource } from '../src/game/music'
+import { findSkill } from '../src/data/skills'
+import { SKILL_SOURCE } from '../src/game/skills'
 import { loadScores } from '../src/game/scores'
 import { getEntry } from '../src/game/catalog'
 import { DAY_MS, puzzleNumber, utcDay } from '../src/game/puzzle'
@@ -181,7 +183,7 @@ test('server list: decoration does nothing, Enter starts the mode, Cancel opens 
   render(<App />)
   for (const name of ['Quality', 'Server Concepts', 'Server Number', 'Server Status']) {
     await user.click(screen.getByRole('button', { name }))
-    expect(screen.getAllByRole('radio')).toHaveLength(4)
+    expect(screen.getAllByRole('radio')).toHaveLength(5)
   }
 
   await user.click(screen.getByRole('radio', { name: 'Itemy' }))
@@ -242,7 +244,11 @@ test('after a win, the button opens the next mode that is not solved today', asy
   await wait(3000)
   await user.click(screen.getByRole('button', { name: 'Ďalší mód: Hudba' }))
   await user.click(screen.getByRole('button', { name: findTown(loadGame(musicSource()).answer)!.name }))
+  await user.click(screen.getByRole('button', { name: 'Ďalší mód: Skilly' }))
+  const skill = findSkill(loadGame(SKILL_SOURCE).answer)!
+  await user.click(screen.getByRole('button', { name: getClass(skill.classSlug).name }))
   expect(screen.getByRole('timer')).toBeTruthy()
+  expect(loadScores('skills')).toMatchObject([{ name: 'mdfk', best: 1 }])
   expect(nextMode()).toBeNull()
 
   await nextDay()

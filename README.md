@@ -1,6 +1,6 @@
 # L2dle
 
-A puzzle game. Guess the second transfer class from Lineage 2 Interlude (31 classes, no Kamael), or an item (183 weapons, armor parts and jewels, from No grade to S grade). In the "Hudba" mode, listen to the music and guess the town (15 towns).
+A puzzle game. Guess the second transfer class from Lineage 2 Interlude (31 classes, no Kamael), or an item (183 weapons, armor parts and jewels, from No grade to S grade). In the "Hudba" mode, listen to the music and guess the town (15 towns). In the "Skilly" mode, you see an active skill and guess its class (214 skills). This mode has no hints.
 
 ## Commands
 
@@ -32,6 +32,8 @@ The table for all players uses Supabase:
 3. Build the site again. If a different computer builds the site, set the two variables there.
 
 If the project has the old index `wins_one_each_hour`, run `supabase/one-win-each-day.sql` one time. A new project does not need it.
+
+If the project is from before the "Skilly" mode, run `supabase/skills-mode.sql` one time. Without it, the server refuses the wins of this mode. A new project does not need it.
 
 Without the two variables, the table shows only the players of the same browser.
 
@@ -89,6 +91,10 @@ Folder: `public/images/classes/`. Use a square image with a transparent backgrou
 
 Folder: `public/images/items/`. The icons are 32 × 32 px PNG files from L2Hub. Some items share an icon.
 
+### Skill icons (214 files, included)
+
+Folder: `public/images/skills/`. The icons are 32 × 32 px PNG files from L2Hub. The file name contains the skill ID.
+
 ## Music (15 files, included)
 
 Folder: `src/assets/music/`. Use `.mp3`, `.ogg` or `.m4a` files. MP3 operates in all browsers.
@@ -117,6 +123,7 @@ Floran and Schuttgart are not in the quiz.
 
 - The class data is in `src/data/classes.ts`. The source is the [L2Hub Interlude database](https://l2hub.info/il/classes).
 - The item data is in `src/data/items.ts`. The source is the [L2Hub item database](https://l2hub.info/il/items). A comment in the file lists the items that are not in the game.
+- The skill data is in `src/data/skills.ts`. Each skill belongs to exactly one class, also when you count the skills from the earlier classes. Abyss Walker has no such skill, so it is never the answer.
 - Some items have the same attributes, for example Square Shield and Plate Shield. Each of them wins.
 - Lines with `TODO: verify` have a weapon value that the source does not confirm.
 - A test makes sure that no two classes have the same attribute combination.

@@ -4,6 +4,7 @@ import { musicSource, TRACKS, type Tracks } from '../game/music'
 import { puzzleNumber, puzzleRound } from '../game/puzzle'
 import { newGame, type MainGame } from '../game/storage'
 import { useGame } from '../game/useGame'
+import { ChoiceGrid } from './ChoiceGrid'
 import { NextPuzzle } from './NextPuzzle'
 import { VictoryCard } from './VictoryCard'
 
@@ -110,37 +111,16 @@ function Round({ src, game, autoPlay, onGuess, onNext, children }: RoundProps) {
       <p role="status" className="min-h-6 text-center">
         {lastTown && !solved && `${lastTown.name}: nesprávne mesto. Skús to znova.`}
       </p>
-      <ul aria-label="Mestá" className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-        {TOWNS.map(({ slug, name }) => {
-          const guessed = guesses.includes(slug)
-          const correct = solved && slug === answer
-          const result = correct ? 'exact' : guessed ? 'wrong' : undefined
-          return (
-            <li key={slug}>
-              <button
-                type="button"
-                disabled={solved || guessed}
-                data-result={result}
-                onClick={() => {
-                  setLast(slug)
-                  onGuess(slug)
-                }}
-                className={`h-full min-h-12 w-full px-2 py-1.5 disabled:cursor-default ${
-                  result ? 'tile text-white' : 'button min-w-0 disabled:opacity-50'
-                }`}
-              >
-                {name}
-                {result && (
-                  <>
-                    <span aria-hidden="true"> {correct ? '✓' : '✕'}</span>
-                    <span className="sr-only">{correct ? ' (správne)' : ' (nesprávne)'}</span>
-                  </>
-                )}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      <ChoiceGrid
+        label="Mestá"
+        choices={TOWNS}
+        guesses={guesses}
+        solution={solved ? answer : null}
+        onPick={(slug) => {
+          setLast(slug)
+          onGuess(slug)
+        }}
+      />
     </div>
   )
 }

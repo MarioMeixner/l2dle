@@ -8,6 +8,7 @@ import { MusicGame } from "./components/MusicGame";
 import { PracticeGame } from "./components/PracticeGame";
 import { Scoreboard } from "./components/Scoreboard";
 import { ServerSelect } from "./components/ServerSelect";
+import { SkillGame } from "./components/SkillGame";
 import { SmartImage } from "./components/SmartImage";
 import { isWin } from "./game/catalog";
 import { MODES, type Mode } from "./game/modes";
@@ -155,6 +156,7 @@ function GamePage({
         <p className="window-title">
           {mode === "practice" && "Tréning"}
           {mode === "music" && "Hudba miest"}
+          {mode === "skills" && "Skill a classa"}
           {mode === "classes" && `Hádanka #${classGame.puzzle}`}
           {mode === "items" && `Hádanka #${itemGame.puzzle}`}
         </p>
@@ -164,6 +166,8 @@ function GamePage({
             {mode === "items" && ITEM_GAME.text.intro}
             {mode === "music" &&
               "Vypočuj si hudbu a uhádni, v ktorom meste hrá."}
+            {mode === "skills" &&
+              "Uhádni, ktorá classa má tento aktívny skill."}
             {mode === "practice" &&
               "Uhádni náhodnú 2nd class z Lineage 2. Tréning nemení tvoje štatistiky."}
             {mode !== "practice" && (
@@ -197,6 +201,9 @@ function GamePage({
           )}
           {mode === "music" && (
             <MusicGame onWin={onWin}>{nextModeButton}</MusicGame>
+          )}
+          {mode === "skills" && (
+            <SkillGame onWin={onWin}>{nextModeButton}</SkillGame>
           )}
           {mode === "practice" && <PracticeGame catalog={CLASS_GAME} />}
         </div>

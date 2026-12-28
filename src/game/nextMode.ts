@@ -4,6 +4,7 @@ import { MODES, type Mode } from './modes'
 import { musicSource } from './music'
 import { puzzleNumber } from './puzzle'
 import type { ScoreMode } from './scores'
+import { isSkillClass, SKILL_SOURCE } from './skills'
 import { loadGame, newGame, saveGame, type DailySource } from './storage'
 
 interface DailyMode {
@@ -16,6 +17,7 @@ const DAILY: Record<ScoreMode, DailyMode> = {
   classes: { source: CLASS_GAME, isAnswer: (guess, answer) => isWin(CLASS_GAME, guess, answer) },
   items: { source: ITEM_GAME, isAnswer: (guess, answer) => isWin(ITEM_GAME, guess, answer) },
   music: { source: musicSource(), isAnswer: (guess, answer) => guess === answer },
+  skills: { source: SKILL_SOURCE, isAnswer: isSkillClass },
 }
 
 const isDaily = (mode: Mode): mode is ScoreMode => mode !== 'practice'
