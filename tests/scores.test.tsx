@@ -21,16 +21,16 @@ test('sorts by guesses, then wins, then time', () => {
   recordScore('classes', 'Late', 3, NOON + 2)
   recordScore('classes', 'Early', 3, NOON + 1)
   recordScore('classes', 'Winner', 2, NOON + 3)
-  recordScore('classes', 'Busy', 3, NOON + 4)
-  recordScore('classes', 'Busy', 9, NOON + 5)
+  recordScore('classes', 'Busy', 9, NOON + 4)
+  recordScore('classes', 'Busy', 3, NOON + 5)
   expect(names(NOON + 6)).toEqual(['Winner', 'Busy', 'Early', 'Late'])
 })
 
-test('keeps the best result of a player, and ignores the letter case', () => {
+test('keeps the last result of a player, and ignores the letter case', () => {
   recordScore('classes', 'Tester', 5, NOON)
   recordScore('classes', 'tester', 2, NOON + 1)
   recordScore('classes', 'Tester', 7, NOON + 2)
-  expect(loadScores('classes', NOON)).toEqual([{ mode: 'classes', name: 'Tester', best: 2, wins: 3, at: NOON + 1 }])
+  expect(loadScores('classes', NOON)).toEqual([{ mode: 'classes', name: 'Tester', last: 7, wins: 3, at: NOON + 2 }])
 })
 
 test('modes and days are separate', () => {

@@ -23,7 +23,7 @@ To give all players a new puzzle immediately, also after a win today, add 1 to `
 
 ## Daily scoreboard
 
-Each mode except "Tréning" shows the scores of the current UTC day below the game. The player with the fewest guesses in one puzzle is first. If two players have the same number, more wins are better, and then the earlier result.
+Each mode except "Tréning" shows the scores of the current UTC day below the game. The player with the fewest guesses in the last win is first. If two players have the same number, more wins are better, and then the earlier result.
 
 The table for all players uses Supabase:
 

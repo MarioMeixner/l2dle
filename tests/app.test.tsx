@@ -248,7 +248,7 @@ test('after a win, the button opens the next mode that is not solved today', asy
   const skill = findSkill(loadGame(SKILL_SOURCE).answer)!
   await user.click(screen.getByRole('button', { name: getClass(skill.classSlug).name }))
   expect(screen.getByRole('timer')).toBeTruthy()
-  expect(loadScores('skills')).toMatchObject([{ name: 'mdfk', best: 1 }])
+  expect(loadScores('skills')).toMatchObject([{ name: 'mdfk', last: 1 }])
   expect(nextMode()).toBeNull()
 
   await nextDay()

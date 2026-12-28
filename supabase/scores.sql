@@ -26,18 +26,3 @@ create policy "Everybody can add a win" on public.wins for insert to anon with c
 revoke all on table public.wins from public, anon, authenticated;
 grant select on table public.wins to anon;
 grant insert (mode, name, guesses) on table public.wins to anon;
-
--- One row for each player and mode in the current UTC day.
-create view public.daily_scores with (security_invoker = true) as
-select
-  mode,
-  (array_agg(name order by created_at))[1] as name,
-  min(guesses) as best,
-  count(*)::integer as wins,
-  (array_agg(created_at order by guesses, created_at))[1] as at
-from public.wins
-where created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'
-group by mode, lower(name);
-
-revoke all on table public.daily_scores from public, anon, authenticated;
-grant select on table public.daily_scores to anon;

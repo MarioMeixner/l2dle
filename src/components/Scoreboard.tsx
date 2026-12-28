@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { isSamePlayer, loadScores, type ScoreMode } from '../game/scores'
-import { fetchSharedScores, hasSharedScores, sendSharedScore, type SharedScore } from '../game/sharedScores'
+import { isSamePlayer, loadScores, type Score, type ScoreMode } from '../game/scores'
+import { fetchSharedScores, hasSharedScores, sendSharedScore } from '../game/sharedScores'
 
 interface Props {
   mode: ScoreMode
@@ -9,7 +9,7 @@ interface Props {
   win: { guesses: number } | null
 }
 
-/** The players of today, best result first. */
+/** The players of today, the fewest guesses in the last win first. */
 export function Scoreboard(props: Props) {
   return (
     <section aria-labelledby="scoreboard" className="window mx-auto mt-5 w-full max-w-md">
@@ -26,7 +26,7 @@ export function Scoreboard(props: Props) {
 }
 
 function SharedScores({ mode, username, win }: Props) {
-  const [scores, setScores] = useState<SharedScore[] | null>(null)
+  const [scores, setScores] = useState<Score[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -69,7 +69,7 @@ function SharedScores({ mode, username, win }: Props) {
   )
 }
 
-function ScoreTable({ scores, username }: { scores: readonly SharedScore[]; username: string }) {
+function ScoreTable({ scores, username }: { scores: readonly Score[]; username: string }) {
   if (scores.length === 0) return <p className="p-4 text-center">Dnes ešte nikto nevyhral. Buď prvý.</p>
   return (
     <table className="score-table">
@@ -77,16 +77,16 @@ function ScoreTable({ scores, username }: { scores: readonly SharedScore[]; user
         <tr>
           <th scope="col">Poradie</th>
           <th scope="col">Hráč</th>
-          <th scope="col">Najmenej pokusov</th>
+          <th scope="col">Posledný počet pokusov</th>
           <th scope="col">Výhry</th>
         </tr>
       </thead>
       <tbody>
-        {scores.map(({ name, best, wins }, index) => (
+        {scores.map(({ name, last, wins }, index) => (
           <tr key={name.toLowerCase()} aria-current={isSamePlayer(name, username) || undefined}>
             <td>{index + 1}.</td>
             <td>{name}</td>
-            <td>{best}</td>
+            <td>{last}</td>
             <td>{wins}</td>
           </tr>
         ))}
