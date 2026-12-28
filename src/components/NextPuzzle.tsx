@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { DAY_MS, utcDay } from '../game/puzzle'
+import { DAY_MS, puzzleRound, utcDay } from '../game/puzzle'
 
 interface Props {
-  /** Day of the win. The next puzzle is available on a different day. */
+  /** `puzzleRound` of the win. The next puzzle is available in a different round. */
   day: number | undefined
   label: string
   onNext: () => void
@@ -13,7 +13,7 @@ const twoDigits = (value: number): string => String(value).padStart(2, '0')
 /** The button for the next puzzle, or the time that remains until it is available. */
 export function NextPuzzle({ day, label, onNext }: Props) {
   const [now, setNow] = useState(() => Date.now())
-  const waiting = utcDay(now) === day
+  const waiting = puzzleRound(utcDay(now)) === day
 
   useEffect(() => {
     if (!waiting) return

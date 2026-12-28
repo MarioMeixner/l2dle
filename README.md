@@ -19,6 +19,8 @@ After the login, the player selects the game mode in a window that looks like th
 
 The login page and the server list play the music of Dion. The browser can block the sound until the first click or key. The button in the corner stops the music, and the browser saves this setting.
 
+To give all players a new puzzle immediately, also after a win today, add 1 to `REFRESHES` in `src/game/puzzle.ts` and publish the site.
+
 ## Daily scoreboard
 
 Each mode except "Tréning" shows the scores of the current UTC day below the game. The player with the fewest guesses in one puzzle is first. If two players have the same number, more wins are better, and then the earlier result.

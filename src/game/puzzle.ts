@@ -1,12 +1,21 @@
 export const DAY_MS = 86_400_000
 
-/** Number of the UTC day since 1970-01-01. Each mode permits one win on each day. */
+/** Number of the UTC day since 1970-01-01. */
 export const utcDay = (now: number = Date.now()): number => Math.floor(now / DAY_MS)
 
-/** Puzzle 1 was on this day. All players have the same puzzle number. */
-const FIRST_DAY = Date.UTC(2026, 11, 26) / DAY_MS
+/**
+ * Add 1 to give all players a new puzzle immediately, also after a win today.
+ * Never decrease it: players would get old puzzles again.
+ */
+const REFRESHES = 1
 
-export const puzzleNumber = (day: number = utcDay()): number => day - FIRST_DAY + 1
+/** Number of the round. It increases each day and with each refresh. Each mode permits one win in each round. */
+export const puzzleRound = (day: number = utcDay()): number => day + REFRESHES
+
+/** Puzzle 1 was in this round. All players have the same puzzle number. */
+const FIRST_ROUND = Date.UTC(2026, 11, 26) / DAY_MS
+
+export const puzzleNumber = (day: number = utcDay()): number => puzzleRound(day) - FIRST_ROUND + 1
 
 /** A generator of numbers from 0 to 1. The same seed always gives the same numbers (FNV-1a and mulberry32). */
 function seededRandom(seed: string): () => number {
@@ -31,16 +40,16 @@ function shuffle(slugs: readonly string[], seed: string): string[] {
 }
 
 /**
- * The answer of one day. It uses only the arguments, so all players get the same answer without a server.
- * Each cycle contains each slug one time, in a different order. Two days in a row never have the same answer.
+ * The answer of one round. It uses only the arguments, so all players get the same answer without a server.
+ * Each cycle contains each slug one time, in a different order. Two rounds in a row never have the same answer.
  */
-export function dailySlug(slugs: readonly string[], seed: string, day: number = utcDay()): string {
+export function dailySlug(slugs: readonly string[], seed: string, round: number): string {
   const size = slugs.length
-  if (size < 3) return slugs[day % size] ?? ''
-  const cycle = Math.floor(day / size)
+  if (size < 3) return slugs[round % size] ?? ''
+  const cycle = Math.floor(round / size)
   const order = shuffle(slugs, `${seed}:${cycle}`)
   if (order[0] === shuffle(slugs, `${seed}:${cycle - 1}`).at(-1)) [order[0], order[1]] = [order[1]!, order[0]!]
-  return order[day % size]!
+  return order[round % size]!
 }
 
 /** A random answer for the practice that is different from the previous answer. */
