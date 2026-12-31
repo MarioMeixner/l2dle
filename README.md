@@ -39,6 +39,16 @@ Without the two variables, the table shows only the players of the same browser.
 
 The server gets the username, the mode, the number of guesses and the time of each win. There are no passwords, so a person can send a false score or use the name of a different player.
 
+## Enchant
+
+Each player has an Arcana Mace. The "Enchant" button is on the server list and above the game.
+
+- The player in first place of a mode at the end of the UTC day has a 75% chance to get a blessed enchant weapon scroll (S grade). The first day with prizes is 2026-12-31.
+- The enchant is safe up to +3. Then the chance is 40%, and 20% from +15. After a failure, the weapon falls to +0. The values are in `src/game/enchant.ts`.
+- The weapon has a blue aura from +4, particles from +7, and a red glow from +16.
+- The prizes come from the table `wins`, so no change of the database is necessary. Without Supabase, only the wins of this browser count.
+- The random results come from the username. The browser saves only the number of used scrolls. A different browser starts at +0 with all scrolls, and the same scrolls give the same results.
+
 ## Images to supply
 
 The game shows an SVG placeholder for each missing file. Add a file with the correct name, then reload the page. No code change is necessary.
@@ -90,6 +100,13 @@ Folder: `public/images/classes/`. Use a square image with a transparent backgrou
 ### Item icons (164 files, included)
 
 Folder: `public/images/items/`. The icons are 32 × 32 px PNG files from L2Hub. Some items share an icon.
+
+### Enchant icons (2 files, optional)
+
+Folder: `public/images/items/`. Use 32 × 32 px PNG files. Without them, the page shows drawings.
+
+- `weapon_arcana_mace_i00.png`
+- `blessed_enchant_weapon_s.png`
 
 ### Skill icons (214 files, included)
 

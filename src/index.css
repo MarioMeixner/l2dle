@@ -278,16 +278,22 @@
   .button:active:enabled {
     background: #080d1d;
   }
-  .menu-music {
+  .menu-music,
+  .menu-enchant {
     position: fixed;
     top: 0.75rem;
-    right: 0.75rem;
     z-index: 20;
     width: auto;
     padding-inline: 0.75rem;
     font-size: 0.8125rem;
     color: #dcdcdc;
     text-shadow: 1px 1px 1px #000;
+  }
+  .menu-music {
+    right: 0.75rem;
+  }
+  .menu-enchant {
+    left: 0.75rem;
   }
   .server-button:disabled {
     cursor: default;
@@ -393,6 +399,62 @@
     text-shadow: none;
   }
 
+  /* The enchant page: the weapon on the left, the inventory and the system messages on the right. */
+  .weapon-view {
+    position: relative;
+    height: min(30rem, 62dvh);
+    aspect-ratio: 300 / 560;
+    margin-inline: auto;
+  }
+  .weapon-view > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .weapon-view canvas {
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  /* The aura follows the shape of the weapon and pulses between two strengths. */
+  .weapon-aura {
+    filter: brightness(calc(1 + 0.35 * var(--power))) drop-shadow(0 0 calc(3px + 5px * var(--power)) var(--glow))
+      drop-shadow(0 0 calc(6px + 16px * var(--power)) var(--glow));
+    animation: aura 2s ease-in-out infinite alternate;
+  }
+  .weapon-flash {
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.9), rgb(170 205 255 / 0.45) 40%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    animation: weapon-flash 700ms ease-out;
+  }
+  .inventory {
+    display: flex;
+    gap: 2px;
+  }
+  .inventory-slot {
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid #6d7371;
+    background: #0c0e10;
+    box-shadow: inset 0 0 0 1px #000;
+  }
+  .inventory-slot:hover:enabled,
+  .inventory-slot[aria-pressed='true'] {
+    border-color: var(--color-gold);
+  }
+  .inventory-slot:disabled {
+    cursor: default;
+  }
+  .inventory-count {
+    position: absolute;
+    right: 2px;
+    bottom: 0;
+    font-size: 0.6875rem;
+    text-shadow: 0 0 2px #000, 1px 1px 1px #000;
+  }
+
   .tile[data-result='exact'] {
     --tile: var(--color-exact);
   }
@@ -460,6 +522,21 @@
     opacity: 1;
     scale: 1.12;
     filter: brightness(1.6) drop-shadow(0 0 34px rgb(255 214 130 / 1));
+  }
+}
+@keyframes aura {
+  from {
+    opacity: 0.82;
+  }
+}
+@keyframes weapon-flash {
+  from {
+    opacity: 1;
+    scale: 0.5;
+  }
+  to {
+    opacity: 0;
+    scale: 1.4;
   }
 }
 @keyframes halo {

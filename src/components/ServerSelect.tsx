@@ -9,11 +9,12 @@ const randomPing = () => 20 + Math.floor(Math.random() * 80)
 interface Props {
   initialMode: Mode
   onSelect: (mode: Mode) => void
+  onEnchant: () => void
   onCancel: () => void
 }
 
 /** The game modes in the look of the server list. Quality and the help links are only decoration. */
-export function ServerSelect({ initialMode, onSelect, onCancel }: Props) {
+export function ServerSelect({ initialMode, onSelect, onEnchant, onCancel }: Props) {
   const [selected, setSelected] = useState(initialMode)
   const [pings] = useState(() => MODES.map(randomPing))
 
@@ -26,6 +27,9 @@ export function ServerSelect({ initialMode, onSelect, onCancel }: Props) {
     <main className="login server" style={SCREEN}>
       <h1 className="sr-only">L2dle: výber herného módu</h1>
       <div className="login-stage" />
+      <button type="button" onClick={onEnchant} className="server-button menu-enchant">
+        Enchant
+      </button>
       <div className="server-scroll">
         <div className="server-windows">
           <form onSubmit={onSubmit} className="server-window server-list-window">

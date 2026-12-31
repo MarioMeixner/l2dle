@@ -1,3 +1,4 @@
+import type { Win } from './enchant'
 import { DAY_MS, utcDay } from './puzzle'
 import { addWin, sortScores, type Score, type ScoreMode } from './scores'
 
@@ -22,7 +23,7 @@ function request(path: string, init: RequestInit = {}): Promise<Response> {
   })
 }
 
-interface Win {
+interface WinRow {
   name: string
   guesses: number
   created_at: string
@@ -36,12 +37,30 @@ export async function fetchSharedScores(mode: ScoreMode): Promise<Score[]> {
     `wins?select=name,guesses,created_at&mode=eq.${mode}&created_at=gte.${today}&order=created_at.desc&limit=${MAX_WINS}`,
   )
   if (!response.ok) throw new Error(`Scores: HTTP ${response.status}`)
-  const wins = (await response.json()) as Win[]
+  const wins = (await response.json()) as WinRow[]
   const scores = wins.reduceRight<Score[]>(
     (result, { name, guesses, created_at }) => addWin(result, mode, name, guesses, Date.parse(created_at)),
     [],
   )
   return sortScores(scores).slice(0, MAX_ROWS)
+}
+
+const isoDay = (day: number): string => new Date(day * DAY_MS).toISOString()
+
+/** The wins of all players and modes from the first day until the start of the last day. */
+export async function fetchSharedWins(firstDay: number, endDay: number): Promise<Win[]> {
+  const wins: Win[] = []
+  let lastId = 0
+  for (;;) {
+    const response = await request(
+      `wins?select=id,mode,name,guesses,created_at&created_at=gte.${isoDay(firstDay)}&created_at=lt.${isoDay(endDay)}&id=gt.${lastId}&order=id.asc&limit=${MAX_WINS}`,
+    )
+    if (!response.ok) throw new Error(`Wins: HTTP ${response.status}`)
+    const rows = (await response.json()) as (WinRow & { id: number; mode: ScoreMode })[]
+    wins.push(...rows.map(({ mode, name, guesses, created_at }) => ({ mode, name, guesses, at: Date.parse(created_at) })))
+    if (rows.length < MAX_WINS) return wins
+    lastId = rows.at(-1)!.id
+  }
 }
 
 /** The server sets the time. It keeps one win for each player, mode and day, so a repeated request is safe. */

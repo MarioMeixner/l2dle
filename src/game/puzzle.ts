@@ -18,7 +18,7 @@ const FIRST_ROUND = Date.UTC(2026, 11, 26) / DAY_MS
 export const puzzleNumber = (day: number = utcDay()): number => puzzleRound(day) - FIRST_ROUND + 1
 
 /** A generator of numbers from 0 to 1. The same seed always gives the same numbers (FNV-1a and mulberry32). */
-function seededRandom(seed: string): () => number {
+export function seededRandom(seed: string): () => number {
   let state = 0x811c9dc5
   for (const char of seed) state = Math.imul(state ^ char.charCodeAt(0), 0x01000193)
   return () => {

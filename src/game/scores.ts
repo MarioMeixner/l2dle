@@ -1,8 +1,10 @@
+import type { Win } from './enchant'
 import type { Mode } from './modes'
 import { utcDay } from './puzzle'
 import { read, write } from './storage'
 
 const SCORES_KEY = 'l2dle:scores'
+const WINS_KEY = 'l2dle:wins'
 
 /** Practice has no score. */
 export type ScoreMode = Exclude<Mode, 'practice'>
@@ -50,4 +52,17 @@ export function addWin(scores: readonly Score[], mode: ScoreMode, name: string, 
 
 export function recordScore(mode: ScoreMode, name: string, guesses: number, now: number = Date.now()): void {
   write(SCORES_KEY, { day: utcDay(now), scores: addWin(loadToday(now), mode, name, guesses, now) })
+  write(WINS_KEY, { wins: [...loadWins(), { mode, name, guesses, at: now }] })
+}
+
+function isWinRecord(value: unknown): value is Win {
+  if (typeof value !== 'object' || value === null) return false
+  const { mode, name, guesses, at } = value as Record<string, unknown>
+  return typeof mode === 'string' && typeof name === 'string' && isCount(guesses) && isCount(at)
+}
+
+/** All wins of this browser, also from earlier days. They give the prizes if there is no shared scoreboard. */
+export function loadWins(): Win[] {
+  const saved = read(WINS_KEY)?.wins
+  return Array.isArray(saved) ? saved.filter(isWinRecord) : []
 }

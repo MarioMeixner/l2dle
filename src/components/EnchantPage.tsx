@@ -1,0 +1,237 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { enchantChance, SCROLL_CHANCE, weaponLevel, weaponStats, type Prize } from '../game/enchant'
+import { MODES } from '../game/modes'
+import { loadPrizes } from '../game/prizes'
+import { DAY_MS } from '../game/puzzle'
+import { loadUsedScrolls, saveUsedScrolls } from '../game/storage'
+import { ArcanaMace, ScrollDrawing } from './ArcanaMace'
+import { SmartImage } from './SmartImage'
+import { WeaponView } from './WeaponView'
+
+const SCROLL_NAME = 'Blessed Scroll: Enchant Weapon (Grade S)'
+const percent = (chance: number) => `${Math.round(chance * 100)} %`
+const weaponName = (level: number) => (level > 0 ? `+${level} Arcana Mace` : 'Arcana Mace')
+const dayText = (day: number) => new Date(day * DAY_MS).toLocaleDateString('sk-SK', { timeZone: 'UTC' })
+
+interface Props {
+  username: string
+  scene: string
+  onBack: () => void
+}
+
+export function EnchantPage({ username, scene, onBack }: Props) {
+  const [prizes, setPrizes] = useState<Prize[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [used, setUsed] = useState(loadUsedScrolls)
+  const [open, setOpen] = useState(false)
+  const [selected, setSelected] = useState(false)
+  const [flash, setFlash] = useState(0)
+  const [messages, setMessages] = useState<string[]>([])
+  const logRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    let active = true
+    async function load() {
+      // A different tab can use scrolls.
+      setUsed(loadUsedScrolls())
+      try {
+        const loaded = await loadPrizes(username)
+        if (!active) return
+        setPrizes(loaded)
+        setFailed(false)
+      } catch {
+        if (active) setFailed(true)
+      }
+    }
+    void load()
+    // A new day can start while the page is open.
+    const onFocus = () => void load()
+    window.addEventListener('focus', onFocus)
+    return () => {
+      active = false
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [username, attempt])
+
+  useEffect(() => {
+    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
+  }, [messages])
+
+  const earned = prizes?.filter(({ scroll }) => scroll).length ?? 0
+  const scrolls = Math.max(0, earned - used)
+  const level = weaponLevel(username, used)
+  const { pAtk, mAtk } = weaponStats(level)
+
+  function close() {
+    setOpen(false)
+    setSelected(false)
+  }
+
+  function enchant() {
+    close()
+    const current = loadUsedScrolls()
+    if (current >= earned) return setUsed(current)
+    const before = weaponLevel(username, current)
+    const after = weaponLevel(username, current + 1)
+    saveUsedScrolls(current + 1)
+    setUsed(current + 1)
+    if (after > before) setFlash((count) => count + 1)
+    // The texts of the game. It shows the level from before the enchant.
+    const text =
+      after > before
+        ? `Your ${weaponName(before)} has been successfully enchanted.`
+        : 'Failed in Blessed Enchant. The enchant value of the item became 0.'
+    setMessages((old) => [...old, text])
+  }
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-2 py-5 sm:px-4 sm:py-8">
+      <div aria-hidden="true" className="scene" style={{ backgroundImage: scene }} />
+      <p className="mb-4 flex items-center justify-end gap-3 text-sm [text-shadow:0_1px_2px_#000,0_0_4px_#000]">
+        <span className="font-bold text-gold">{username}</span>
+        <button type="button" onClick={onBack} className="underline underline-offset-2 hover:text-gold">
+          Späť
+        </button>
+      </p>
+      <main className="grid items-start gap-4 sm:grid-cols-2">
+        <section aria-labelledby="weapon" className="window">
+          <h1 id="weapon" className="window-title">
+            {weaponName(level)}
+          </h1>
+          <WeaponView level={level} flash={flash} />
+          <dl className="well grid grid-cols-2 gap-x-4 px-3 py-1.5">
+            <Fact label="P. Atk." value={pAtk} />
+            <Fact label="M. Atk." value={mAtk} />
+            <Fact label="Grade" value="S" />
+            <Fact label={`Šanca na +${level + 1}`} value={percent(enchantChance(level))} />
+          </dl>
+        </section>
+
+        <div className="grid gap-4">
+          <section aria-labelledby="inventory" className="window">
+            <h2 id="inventory" className="window-title">
+              Inventory
+            </h2>
+            <div className="inventory py-2">
+              <span className="inventory-slot">
+                <WeaponIcon />
+              </span>
+              {scrolls > 0 && (
+                <button
+                  type="button"
+                  className="inventory-slot"
+                  title={SCROLL_NAME}
+                  aria-label={`${SCROLL_NAME}, počet ${scrolls}`}
+                  onClick={() => setOpen(true)}
+                >
+                  <ScrollIcon />
+                  <span aria-hidden="true" className="inventory-count">
+                    {scrolls}
+                  </span>
+                </button>
+              )}
+            </div>
+            {failed ? (
+              <div role="alert" className="flex flex-col items-center gap-3 p-2 text-center">
+                <p>Scrolly sa nepodarilo načítať.</p>
+                <button type="button" className="button" onClick={() => setAttempt(attempt + 1)}>
+                  Skúsiť znova
+                </button>
+              </div>
+            ) : (
+              <p className="text-label">
+                {!prizes && 'Načítavam scrolly…'}
+                {prizes && (scrolls > 0 ? 'Klikni na scroll a použi ho.' : 'Nemáš žiadny scroll.')}
+              </p>
+            )}
+          </section>
+
+          {open && scrolls > 0 && (
+            <section role="dialog" aria-labelledby="enchant" className="window">
+              <h2 id="enchant" className="window-title">
+                Item Enchant
+              </h2>
+              <p className="py-2 text-center">Select item to enchant.</p>
+              <div className="well inventory p-2">
+                <button
+                  type="button"
+                  autoFocus
+                  className="inventory-slot"
+                  aria-label={weaponName(level)}
+                  aria-pressed={selected}
+                  onClick={() => setSelected(!selected)}
+                >
+                  <WeaponIcon />
+                </button>
+              </div>
+              <div className="server-buttons">
+                <button type="button" className="server-button" disabled={!selected} onClick={enchant}>
+                  OK
+                </button>
+                <button type="button" className="server-button" onClick={close}>
+                  Cancel
+                </button>
+              </div>
+            </section>
+          )}
+
+          <section aria-labelledby="messages" className="window">
+            <h2 id="messages" className="window-title">
+              System
+            </h2>
+            <div ref={logRef} role="log" className="well mt-1.5 h-28 overflow-y-auto px-2 py-1 text-[#b09b79]">
+              {messages.map((text, index) => (
+                <p key={index}>{text}</p>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="prizes" className="window">
+            <h2 id="prizes" className="window-title">
+              Odmeny
+            </h2>
+            <p className="px-1 py-2">
+              Za každú hádanku, v ktorej si na konci dňa (polnoc UTC) prvý, máš {percent(SCROLL_CHANCE)} šancu na
+              scroll. Do +3 je enchant istý. Pri neúspechu zbraň zostane, ale klesne na +0.
+            </p>
+            {prizes && prizes.length > 0 && (
+              <ul className="well max-h-40 overflow-y-auto">
+                {[...prizes].reverse().map(({ mode, day, scroll }) => (
+                  <li key={`${day}:${mode}`} className="flex justify-between gap-3 px-2 py-1">
+                    <span>
+                      {dayText(day)} – {MODES.find(({ id }) => id === mode)?.label}
+                    </span>
+                    <span className={scroll ? 'text-gold' : 'text-label'}>{scroll ? 'BEWS' : 'Bez scrollu'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+const Fact = ({ label, value }: { label: string; value: ReactNode }) => (
+  <div className="flex justify-between gap-2 py-0.5">
+    <dt className="text-label">{label}</dt>
+    <dd className="font-bold">{value}</dd>
+  </div>
+)
+
+const icon = (file: string) => `${import.meta.env.BASE_URL}images/items/${file}.png`
+
+const WeaponIcon = () => (
+  <SmartImage
+    src={icon('weapon_arcana_mace_i00')}
+    alt="Arcana Mace"
+    className="h-full w-full"
+    placeholder={<ArcanaMace className="h-full w-full rotate-45" viewBox="60 20 180 530" />}
+  />
+)
+
+const ScrollIcon = () => (
+  <SmartImage src={icon('blessed_enchant_weapon_s')} alt="" className="h-full w-full" placeholder={<ScrollDrawing />} />
+)

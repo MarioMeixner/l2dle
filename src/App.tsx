@@ -1,6 +1,7 @@
 import { useState } from "react";
 import giranDrawing from "./assets/giran.svg";
 import { CLASS_GAME, ITEM_GAME } from "./catalogs";
+import { EnchantPage } from "./components/EnchantPage";
 import { LoginPage } from "./components/LoginPage";
 import { MainGame } from "./components/MainGame";
 import { MenuMusic } from "./components/MenuMusic";
@@ -24,6 +25,7 @@ export function App() {
   const [username, setUsername] = useState(loadUsername);
   const [mode, setMode] = useState<Mode>("classes");
   const [playing, setPlaying] = useState(false);
+  const [enchanting, setEnchanting] = useState(false);
 
   function changeUser(name: string | null) {
     saveUsername(name);
@@ -32,9 +34,19 @@ export function App() {
 
   function logout() {
     setPlaying(false);
+    setEnchanting(false);
     changeUser(null);
   }
 
+  if (username !== null && enchanting) {
+    return (
+      <EnchantPage
+        username={username}
+        scene={SCENE}
+        onBack={() => setEnchanting(false)}
+      />
+    );
+  }
   if (username === null || !playing) {
     return (
       <>
@@ -47,6 +59,7 @@ export function App() {
               setMode(selected);
               setPlaying(true);
             }}
+            onEnchant={() => setEnchanting(true)}
             onCancel={logout}
           />
         )}
@@ -62,6 +75,7 @@ export function App() {
       mode={mode}
       username={username}
       onChangeMode={() => setPlaying(false)}
+      onEnchant={() => setEnchanting(true)}
       onNextMode={(next) => {
         startCurrentPuzzle(next);
         setMode(next);
@@ -76,6 +90,7 @@ interface GamePageProps {
   mode: Mode;
   username: string;
   onChangeMode: () => void;
+  onEnchant: () => void;
   onNextMode: (mode: ScoreMode) => void;
   onLogout: () => void;
 }
@@ -84,6 +99,7 @@ function GamePage({
   mode,
   username,
   onChangeMode,
+  onEnchant,
   onNextMode,
   onLogout,
 }: GamePageProps) {
@@ -129,6 +145,13 @@ function GamePage({
           className="underline underline-offset-2 hover:text-gold"
         >
           Výber módu
+        </button>
+        <button
+          type="button"
+          onClick={onEnchant}
+          className="underline underline-offset-2 hover:text-gold"
+        >
+          Enchant
         </button>
         <button
           type="button"

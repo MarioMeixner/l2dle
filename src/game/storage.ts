@@ -1,4 +1,5 @@
 import type { Catalog } from './catalog'
+import type { Prize } from './enchant'
 import { dailySlug, puzzleNumber, puzzleRound, utcDay } from './puzzle'
 import { EMPTY_STATS, type Stats } from './stats'
 
@@ -151,3 +152,27 @@ export function loadStats(source: Source): Stats {
 
 export const saveStats = (source: Source, stats: Stats): void =>
   write(playerKey(`${source.storageKey}:stats`), stats)
+
+const USED_SCROLLS_KEY = 'l2dle:used-scrolls'
+const PRIZES_KEY = 'l2dle:prizes'
+
+/** The number of scrolls that the player used. It also gives the level of the weapon. */
+export function loadUsedScrolls(): number {
+  const used = read(playerKey(USED_SCROLLS_KEY))?.used
+  return Number.isInteger(used) && (used as number) >= 0 ? (used as number) : 0
+}
+
+export const saveUsedScrolls = (used: number): void => write(playerKey(USED_SCROLLS_KEY), { used })
+
+/** The prizes from the shared scoreboard for all days before `nextDay`. */
+export interface PrizeCache {
+  nextDay: number
+  prizes: Prize[]
+}
+
+export function loadPrizeCache(): PrizeCache | null {
+  const saved = read(playerKey(PRIZES_KEY))
+  return Number.isInteger(saved?.nextDay) && Array.isArray(saved?.prizes) ? (saved as unknown as PrizeCache) : null
+}
+
+export const savePrizeCache = (cache: PrizeCache): void => write(playerKey(PRIZES_KEY), cache)
