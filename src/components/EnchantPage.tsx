@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { ENCHANT_CHANCE, enchantChance, START_SCROLLS, weaponGlow, weaponLevel, weaponStats, type Prize } from '../game/enchant'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ENCHANT_CHANCE, enchantChance, START_SCROLLS, weaponLevel, weaponStats, type Prize } from '../game/enchant'
+import { rankMaces, sendMace, syncMaces, type Mace } from '../game/maces'
 import { MODES } from '../game/modes'
 import { loadPrizes } from '../game/prizes'
 import { DAY_MS } from '../game/puzzle'
 import { loadUsedScrolls, saveUsedScrolls } from '../game/storage'
 import { EnchantWindow } from './EnchantWindow'
+import { MaceIcon, WeaponIcon } from './MaceIcon'
+import { MaceTable } from './MaceTable'
 
 const SCROLL_NAME = 'Blessed Scroll: Enchant Weapon (Grade S)'
 const percent = (chance: number) => `${Math.round(chance * 100)} %`
@@ -21,6 +24,8 @@ export function EnchantPage({ username, scene, onBack }: Props) {
   const [prizes, setPrizes] = useState<Prize[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [maces, setMaces] = useState<Mace[] | null>(null)
+  const [macesFailed, setMacesFailed] = useState(false)
   const [used, setUsed] = useState(loadUsedScrolls)
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState(false)
@@ -44,9 +49,25 @@ export function EnchantPage({ username, scene, onBack }: Props) {
         if (active) setFailed(true)
       }
     }
-    void load()
+    // Separate from the prizes: if the table of the maces fails, the player can still enchant.
+    async function loadMaces() {
+      try {
+        const loaded = await syncMaces(username)
+        if (!active) return
+        setMaces(loaded)
+        setUsed(loadUsedScrolls())
+        setMacesFailed(false)
+      } catch {
+        if (active) setMacesFailed(true)
+      }
+    }
+    function loadAll() {
+      void load()
+      void loadMaces()
+    }
+    loadAll()
     // A new day can start while the page is open.
-    const onFocus = () => void load()
+    const onFocus = loadAll
     window.addEventListener('focus', onFocus)
     return () => {
       active = false
@@ -62,7 +83,6 @@ export function EnchantPage({ username, scene, onBack }: Props) {
   const scrolls = Math.max(0, earned - used)
   const level = weaponLevel(username, used)
   const { pAtk, mAtk } = weaponStats(level)
-  const glow = weaponGlow(level)
 
   function close() {
     setOpen(false)
@@ -89,6 +109,7 @@ export function EnchantPage({ username, scene, onBack }: Props) {
     const after = weaponLevel(username, current + 1)
     saveUsedScrolls(current + 1)
     setUsed(current + 1)
+    sendMace(username, current + 1).catch(() => setMacesFailed(true))
     if (after > before) setFlash((count) => count + 1)
     // The texts of the game. It shows the level from before the enchant.
     const text =
@@ -115,20 +136,31 @@ export function EnchantPage({ username, scene, onBack }: Props) {
             <h1 id="weapon" className="window-title">
               {weaponName(level)}
             </h1>
-            <div
-              className="weapon-icon"
-              data-glow={glow?.color}
-              style={glow ? ({ '--power': glow.power } as CSSProperties) : undefined}
-            >
-              <WeaponIcon />
+            <MaceIcon level={level} className="my-6">
               {flash > 0 && <span key={flash} className="weapon-flash" />}
-            </div>
+            </MaceIcon>
             <dl className="well grid grid-cols-2 gap-x-4 px-3 py-1.5">
               <Fact label="P. Atk." value={pAtk} />
               <Fact label="M. Atk." value={mAtk} />
               <Fact label="Grade" value="S" />
               <Fact label={`Šanca na +${level + 1}`} value={percent(enchantChance(level))} />
             </dl>
+          </section>
+
+          <section aria-labelledby="maces" className="window order-last">
+            <h2 id="maces" className="window-title">
+              Rebríček enchantu
+            </h2>
+            {maces && <MaceTable maces={rankMaces(maces, username, used)} username={username} />}
+            {!maces && !macesFailed && <p className="p-4 text-center">Načítavam rebríček…</p>}
+            {macesFailed && (
+              <div role="alert" className="flex flex-col items-center gap-3 p-4 text-center">
+                <p>Spojenie s rebríčkom zlyhalo.</p>
+                <button type="button" className="button" onClick={() => setAttempt(attempt + 1)}>
+                  Skúsiť znova
+                </button>
+              </div>
+            )}
           </section>
 
           <section aria-labelledby="prizes" className="window order-last">
@@ -240,7 +272,5 @@ const Fact = ({ label, value }: { label: string; value: ReactNode }) => (
 )
 
 const icon = (file: string) => `${import.meta.env.BASE_URL}images/items/${file}.png`
-
-const WeaponIcon = () => <img src={icon('weapon_arcana_mace_i00')} alt="Arcana Mace" className="block h-full w-full" />
 
 const ScrollIcon = () => <img src={icon('etc_blessed_scrl_of_ench_wp_s_i05')} alt="" className="block h-full w-full" />

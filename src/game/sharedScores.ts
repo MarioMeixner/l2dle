@@ -1,4 +1,5 @@
 import type { Win } from './enchant'
+import type { Mace } from './maces'
 import { DAY_MS, utcDay } from './puzzle'
 import { addWin, sortScores, type Score, type ScoreMode } from './scores'
 
@@ -67,4 +68,19 @@ export async function fetchSharedWins(firstDay: number, endDay: number): Promise
 export async function sendSharedScore(mode: ScoreMode, name: string, guesses: number): Promise<void> {
   const response = await request('wins', { method: 'POST', body: JSON.stringify({ mode, name, guesses }) })
   if (!response.ok && response.status !== CONFLICT) throw new Error(`Scores: HTTP ${response.status}`)
+}
+
+export async function fetchSharedMaces(): Promise<Mace[]> {
+  const response = await request(`maces?select=name,used&order=used.desc&limit=${MAX_WINS}`)
+  if (!response.ok) throw new Error(`Maces: HTTP ${response.status}`)
+  return (await response.json()) as Mace[]
+}
+
+/** The server ignores a number that is not higher than its own, so a repeated request is safe. */
+export async function sendSharedMace(name: string, used: number): Promise<void> {
+  const response = await request('rpc/save_mace', {
+    method: 'POST',
+    body: JSON.stringify({ player_name: name, used_scrolls: used }),
+  })
+  if (!response.ok) throw new Error(`Maces: HTTP ${response.status}`)
 }

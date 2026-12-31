@@ -404,8 +404,13 @@
     position: relative;
     width: 4rem;
     height: 4rem;
-    margin: 1.5rem auto;
+    margin-inline: auto;
     border: 1px solid #6d7371;
+  }
+  .weapon-icon.mace-small {
+    width: 2rem;
+    height: 2rem;
+    margin-block: 0.35rem;
   }
   .weapon-icon img {
     image-rendering: pixelated;

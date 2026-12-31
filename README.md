@@ -46,8 +46,9 @@ Each player has an Arcana Mace. The "Enchant" button is on the server list and a
 - The player in first place of a mode at the end of the UTC day gets a blessed enchant weapon scroll (S grade). All earlier days also count. Each player starts with 3 scrolls.
 - The enchant is safe up to +3. Then the chance is 75%. After a failure, the weapon falls to +0. The values are in `src/game/enchant.ts`. If the player closes the window before the bar is full, the scroll stays.
 - The icon of the weapon has a blue glow from +4 and a red glow from +16.
-- The prizes come from the table `wins`, so no change of the database is necessary. Without Supabase, only the wins of this browser count.
-- The enchant results come from the username. The browser saves only the number of used scrolls. A different browser starts at +0 with all scrolls, and the same scrolls give the same results.
+- The prizes come from the table `wins`. Without Supabase, only the wins and the players of this browser count.
+- The list "Rebríček enchantu" shows the weapons of all players who used a scroll, the highest level first. It uses the table `maces`: run `supabase/maces.sql` one time, also in a new project. Without it, the list shows an error, but the enchant operates.
+- The enchant results come from the username. The browser and the table `maces` save only the number of used scrolls, so the weapon is the same in each browser. There are no passwords, so a person can use the name of a different player.
 
 ## Images to supply
 

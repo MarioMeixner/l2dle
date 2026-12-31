@@ -1,5 +1,6 @@
 import type { Catalog } from './catalog'
 import type { Prize } from './enchant'
+import type { Mace } from './maces'
 import { dailySlug, puzzleNumber, puzzleRound, utcDay } from './puzzle'
 import { EMPTY_STATS, type Stats } from './stats'
 
@@ -163,7 +164,25 @@ export function loadUsedScrolls(): number {
   return Number.isInteger(used) && (used as number) >= 0 ? (used as number) : 0
 }
 
-export const saveUsedScrolls = (used: number): void => write(playerKey(USED_SCROLLS_KEY), { used })
+export const saveUsedScrolls = (used: number): void => write(playerKey(USED_SCROLLS_KEY), { used, name: player })
+
+/** The players of this browser who used a scroll. */
+export function loadLocalMaces(): Mace[] {
+  const prefix = `${USED_SCROLLS_KEY}@`
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => key.startsWith(prefix))
+      .flatMap((key) => {
+        const saved = read(key)
+        const used = saved?.used
+        if (!Number.isInteger(used) || (used as number) < 1) return []
+        // The first version did not save the name.
+        return [{ name: typeof saved?.name === 'string' ? saved.name : key.slice(prefix.length), used: used as number }]
+      })
+  } catch {
+    return []
+  }
+}
 
 /** The prizes from the shared scoreboard for all days before `nextDay`. */
 export interface PrizeCache {

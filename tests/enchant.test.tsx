@@ -4,10 +4,11 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../src/App'
 import { findPrizes, START_SCROLLS, weaponGlow, weaponLevel, weaponStats, type Win } from '../src/game/enchant'
 import { ENCHANT_MS } from '../src/components/EnchantWindow'
+import { rankMaces, syncMaces } from '../src/game/maces'
 import { loadPrizes } from '../src/game/prizes'
 import { DAY_MS } from '../src/game/puzzle'
 import { recordScore } from '../src/game/scores'
-import { loadUsedScrolls, saveUsername } from '../src/game/storage'
+import { loadUsedScrolls, saveUsedScrolls, saveUsername } from '../src/game/storage'
 
 const DAY = Date.UTC(2027, 0, 5) / DAY_MS
 const at = (day: number, minute = 0) => day * DAY_MS + minute * 60_000
@@ -87,6 +88,39 @@ test('a new player has the scrolls from the start', async () => {
   render(<App />)
   await userEvent.click(screen.getByRole('button', { name: 'Enchant' }))
   expect(await screen.findByRole('button', { name: /Blessed Scroll.*počet 3$/ })).toBeTruthy()
+})
+
+test('the list of the maces has the highest enchant first', () => {
+  const maces = [{ name: 'Nula', used: 0 }, { name: 'Tri', used: 3 }, { name: 'ja', used: 0 }]
+  expect(rankMaces(maces, 'Ja', 2)).toEqual([{ name: 'Tri', level: 3 }, { name: 'Ja', level: 2 }, { name: 'Nula', level: 0 }])
+})
+
+test('the list shows the other players of this browser', async () => {
+  saveUsername('Druhy')
+  saveUsedScrolls(3)
+  saveUsername('mdfk')
+  render(<App />)
+  await userEvent.click(screen.getByRole('button', { name: 'Enchant' }))
+  const cells = (await screen.findAllByRole('cell')).map((cell) => cell.textContent)
+  expect(cells).toEqual(['', 'Druhy', '+3', '', 'mdfk', '+0'])
+})
+
+test('the browser and the server get the newest state of the player', async () => {
+  vi.stubEnv('VITE_SUPABASE_URL', 'https://scores.test')
+  vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'public-key')
+  const server = vi.fn<typeof fetch>()
+  vi.stubGlobal('fetch', server)
+  saveUsername('mdfk')
+  server.mockResolvedValueOnce(Response.json([{ name: 'MDFK', used: 5 }]))
+  await syncMaces('mdfk')
+  expect(loadUsedScrolls()).toBe(5)
+  expect(server).toHaveBeenCalledTimes(1)
+
+  saveUsedScrolls(6)
+  server.mockResolvedValueOnce(Response.json([{ name: 'mdfk', used: 5 }])).mockResolvedValueOnce(new Response(null, { status: 204 }))
+  await syncMaces('mdfk')
+  expect(String(server.mock.calls[2]![0])).toBe('https://scores.test/rest/v1/rpc/save_mace')
+  expect(JSON.parse(server.mock.calls[2]![1]!.body as string)).toEqual({ player_name: 'mdfk', used_scrolls: 6 })
 })
 
 test('reads the shared wins of each finished day only one time', async () => {
