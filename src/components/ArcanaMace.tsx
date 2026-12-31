@@ -6,21 +6,25 @@ export function ArcanaMace({ className, viewBox = '0 0 300 560' }: { className?:
   const id = useId()
   const gold = `url(#${id}gold)`
   const steel = `url(#${id}steel)`
-  const wing = (
+  // The right half of the head: three rows of spikes that go up and out, as on the icon of the game.
+  const half = (
     <>
-      <path d="M156 168C176 160 196 140 199 106C202 78 190 54 170 36C180 62 180 84 168 100C162 108 157 116 156 126Z" fill={steel} />
-      <path d="M170 36C190 54 202 78 199 106C196 140 176 160 156 168C180 150 189 128 188 102C187 76 181 56 170 36Z" fill={gold} />
-      <path d="M158 178C180 178 202 168 216 146C210 178 188 198 157 198Z" fill={gold} />
-      <path d="M158 183C178 184 194 177 206 164" fill="none" stroke="#fff3c4" strokeWidth="1.5" opacity="0.7" />
+      <path d="M160 222C178 214 192 200 206 176C202 206 186 230 158 238Z" fill={gold} />
+      <path d="M160 198C184 192 206 172 224 136C220 174 200 206 160 216Z" fill={gold} />
+      <path d="M182 188C196 184 212 178 230 176C216 188 198 196 178 200Z" fill={gold} />
+      <path d="M162 168C182 158 198 134 206 92C212 132 200 172 162 192Z" fill={gold} />
+      <path d="M186 154C198 144 212 134 228 128C218 146 202 160 184 168Z" fill={gold} />
+      <path d="M160 142C172 126 180 100 182 58C194 100 188 140 162 164Z" fill={gold} />
+      <path d="M165 158C178 142 185 120 185 92M168 184C188 172 200 152 205 124M168 208C190 198 206 182 216 160" fill="none" stroke="#fff3c4" strokeWidth="1.4" opacity="0.75" />
     </>
   )
   return (
     <svg viewBox={viewBox} className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}gold`}>
-          <stop offset="0" stopColor="#6b4a17" />
-          <stop offset="0.4" stopColor="#f0d58a" />
-          <stop offset="0.6" stopColor="#c0923c" />
+          <stop offset="0" stopColor="#7a5320" />
+          <stop offset="0.4" stopColor="#fdeab0" />
+          <stop offset="0.6" stopColor="#cfa25a" />
           <stop offset="1" stopColor="#5a3b10" />
         </linearGradient>
         <linearGradient id={`${id}steel`}>
@@ -29,29 +33,30 @@ export function ArcanaMace({ className, viewBox = '0 0 300 560' }: { className?:
           <stop offset="1" stopColor="#717b8e" />
         </linearGradient>
         <radialGradient id={`${id}gem`} cx="0.4" cy="0.3">
-          <stop offset="0" stopColor="#fff" />
-          <stop offset="0.35" stopColor="#9fc4ff" />
-          <stop offset="1" stopColor="#2b3f9a" />
+          <stop offset="0" stopColor="#ffe2b0" />
+          <stop offset="0.35" stopColor="#e0782a" />
+          <stop offset="1" stopColor="#7a2600" />
         </radialGradient>
       </defs>
       <g stroke="#1c150a" strokeWidth="1.2" strokeLinejoin="round">
-        <path d="M145 190H155L154 500H146Z" fill={steel} />
-        <path d="M144 380H156V480H144Z" fill="#4a2f3c" />
+        <path d="M144 190H156L154 500H146Z" fill={steel} />
+        <path d="M144 380H156V480H144Z" fill="#4a1a16" />
         {[392, 408, 424, 440, 456].map((y) => (
           <path key={y} d={`M144 ${y + 8}L156 ${y}V${y + 4}L144 ${y + 12}Z`} fill={gold} strokeWidth="0.6" />
         ))}
-        {[212, 288, 372, 480].map((y) => (
+        {[256, 300, 372, 480].map((y) => (
           <rect key={y} x="140" y={y} width="20" height="9" rx="3" fill={gold} />
         ))}
         <path d="M150 542L139 510L143 489H157L161 510Z" fill={gold} />
         <circle cx="150" cy="506" r="5" fill={`url(#${id}gem)`} />
-        {wing}
-        <g transform="matrix(-1 0 0 1 300 0)">{wing}</g>
-        <path d="M150 22L161 78L156 118H144L139 78Z" fill={steel} />
-        <path d="M150 22V118" stroke="#6d7688" />
-        <path d="M137 172L150 212L163 172L158 160H142Z" fill={gold} />
-        <circle cx="150" cy="143" r="21" fill={gold} />
-        <circle cx="150" cy="143" r="15" fill={`url(#${id}gem)`} />
+        {half}
+        <g transform="matrix(-1 0 0 1 300 0)">{half}</g>
+        <path d="M150 14C164 46 170 88 163 158H137C130 88 136 46 150 14Z" fill={gold} />
+        <path d="M150 44C157 72 159 104 156 150H144C141 104 143 72 150 44Z" fill="#6e0d0a" />
+        <path d="M150 58V146" stroke="#c4574a" strokeWidth="2" />
+        <path d="M134 158H166L170 190L160 236L150 250L140 236L130 190Z" fill={gold} />
+        <path d="M143 212H157L150 238Z" fill="#6e0d0a" />
+        <path d="M150 158L165 178L150 200L135 178Z" fill={`url(#${id}gem)`} />
       </g>
     </svg>
   )

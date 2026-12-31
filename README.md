@@ -101,12 +101,9 @@ Folder: `public/images/classes/`. Use a square image with a transparent backgrou
 
 Folder: `public/images/items/`. The icons are 32 × 32 px PNG files from L2Hub. Some items share an icon.
 
-### Enchant icons (2 files, optional)
+### Enchant scroll icon (1 file, optional)
 
-Folder: `public/images/items/`. Use 32 × 32 px PNG files. Without them, the page shows drawings.
-
-- `weapon_arcana_mace_i00.png`
-- `blessed_enchant_weapon_s.png`
+File: `public/images/items/blessed_enchant_weapon_s.png`. Use a 32 × 32 px PNG file. Without it, the page shows a drawing. The icon of the weapon, `weapon_arcana_mace_i00.png`, is included.
 
 ### Skill icons (214 files, included)
 
