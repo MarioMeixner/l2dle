@@ -61,16 +61,3 @@ export function ArcanaMace({ className, viewBox = '0 0 300 560' }: { className?:
     </svg>
   )
 }
-
-/** The icon of the blessed scroll. */
-export const ScrollDrawing = () => (
-  <svg viewBox="0 0 32 32" className="h-full w-full" aria-hidden="true">
-    <rect width="32" height="32" fill="#17120c" />
-    <g transform="rotate(-35 16 16)" stroke="#3b2a12" strokeWidth="0.8">
-      <rect x="5" y="9" width="22" height="14" fill="#e9d9ac" />
-      <rect x="3" y="7.5" width="4.5" height="17" rx="2" fill="#c9a75c" />
-      <rect x="24.5" y="7.5" width="4.5" height="17" rx="2" fill="#c9a75c" />
-      <path d="M16 11l1.4 3.4 3.6.3-2.7 2.4.8 3.6-3.1-1.9-3.1 1.9.8-3.6-2.7-2.4 3.6-.3z" fill="#5b7fe0" />
-    </g>
-  </svg>
-)

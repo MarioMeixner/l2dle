@@ -4,7 +4,7 @@ import { MODES } from '../game/modes'
 import { loadPrizes } from '../game/prizes'
 import { DAY_MS } from '../game/puzzle'
 import { loadUsedScrolls, saveUsedScrolls } from '../game/storage'
-import { ArcanaMace, ScrollDrawing } from './ArcanaMace'
+import { ArcanaMace } from './ArcanaMace'
 import { SmartImage } from './SmartImage'
 import { WeaponView } from './WeaponView'
 
@@ -232,6 +232,4 @@ const WeaponIcon = () => (
   />
 )
 
-const ScrollIcon = () => (
-  <SmartImage src={icon('blessed_enchant_weapon_s')} alt="" className="h-full w-full" placeholder={<ScrollDrawing />} />
-)
+const ScrollIcon = () => <img src={icon('etc_blessed_scrl_of_ench_wp_s_i05')} alt="" className="block h-full w-full" />
