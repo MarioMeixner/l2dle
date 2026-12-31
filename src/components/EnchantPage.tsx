@@ -5,6 +5,7 @@ import { loadPrizes } from '../game/prizes'
 import { DAY_MS } from '../game/puzzle'
 import { loadUsedScrolls, saveUsedScrolls } from '../game/storage'
 import { ArcanaMace } from './ArcanaMace'
+import { EnchantWindow } from './EnchantWindow'
 import { SmartImage } from './SmartImage'
 import { WeaponView } from './WeaponView'
 
@@ -26,6 +27,8 @@ export function EnchantPage({ username, scene, onBack }: Props) {
   const [used, setUsed] = useState(loadUsedScrolls)
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState(false)
+  /** The result of the last enchant in the open window. */
+  const [result, setResult] = useState<string | null>(null)
   const [flash, setFlash] = useState(0)
   const [messages, setMessages] = useState<string[]>([])
   const logRef = useRef<HTMLDivElement>(null)
@@ -66,10 +69,22 @@ export function EnchantPage({ username, scene, onBack }: Props) {
   function close() {
     setOpen(false)
     setSelected(false)
+    setResult(null)
+  }
+
+  function placeItem() {
+    setSelected(true)
+    setResult(null)
+  }
+
+  function windowText(): string {
+    if (result) return result
+    if (!selected) return 'Select item to enchant.'
+    return `Enchant success rate: ${percent(enchantChance(level))}`
   }
 
   function enchant() {
-    close()
+    setSelected(false)
     const current = loadUsedScrolls()
     if (current >= earned) return setUsed(current)
     const before = weaponLevel(username, current)
@@ -82,6 +97,7 @@ export function EnchantPage({ username, scene, onBack }: Props) {
       after > before
         ? `Your ${weaponName(before)} has been successfully enchanted.`
         : 'Failed in Blessed Enchant. The enchant value of the item became 0.'
+    setResult(text)
     setMessages((old) => [...old, text])
   }
 
@@ -114,16 +130,26 @@ export function EnchantPage({ username, scene, onBack }: Props) {
               Inventory
             </h2>
             <div className="inventory py-2">
-              <span className="inventory-slot">
+              <button
+                type="button"
+                draggable={open}
+                className="inventory-slot"
+                aria-label={weaponName(level)}
+                disabled={!open || selected || scrolls === 0}
+                onClick={placeItem}
+              >
                 <WeaponIcon />
-              </span>
+              </button>
               {scrolls > 0 && (
                 <button
                   type="button"
                   className="inventory-slot"
                   title={SCROLL_NAME}
                   aria-label={`${SCROLL_NAME}, počet ${scrolls}`}
-                  onClick={() => setOpen(true)}
+                  onClick={() => {
+                    setOpen(true)
+                    setResult(null)
+                  }}
                 >
                   <ScrollIcon />
                   <span aria-hidden="true" className="inventory-count">
@@ -142,38 +168,22 @@ export function EnchantPage({ username, scene, onBack }: Props) {
             ) : (
               <p className="text-label">
                 {!prizes && 'Načítavam scrolly…'}
-                {prizes && (scrolls > 0 ? 'Klikni na scroll a použi ho.' : 'Nemáš žiadny scroll.')}
+                {prizes && scrolls === 0 && 'Nemáš žiadny scroll.'}
+                {prizes && scrolls > 0 && (open ? 'Klikni na zbraň alebo ju potiahni do okna.' : 'Klikni na scroll a použi ho.')}
               </p>
             )}
           </section>
 
-          {open && scrolls > 0 && (
-            <section role="dialog" aria-labelledby="enchant" className="window">
-              <h2 id="enchant" className="window-title">
-                Item Enchant
-              </h2>
-              <p className="py-2 text-center">Select item to enchant.</p>
-              <div className="well inventory p-2">
-                <button
-                  type="button"
-                  autoFocus
-                  className="inventory-slot"
-                  aria-label={weaponName(level)}
-                  aria-pressed={selected}
-                  onClick={() => setSelected(!selected)}
-                >
-                  <WeaponIcon />
-                </button>
-              </div>
-              <div className="server-buttons">
-                <button type="button" className="server-button" disabled={!selected} onClick={enchant}>
-                  OK
-                </button>
-                <button type="button" className="server-button" onClick={close}>
-                  Cancel
-                </button>
-              </div>
-            </section>
+          {open && (
+            <EnchantWindow
+              scrollIcon={scrolls > 0 && <ScrollIcon />}
+              itemIcon={selected ? <WeaponIcon /> : null}
+              text={windowText()}
+              canStart={selected && scrolls > 0}
+              onPlaceItem={placeItem}
+              onFinish={enchant}
+              onClose={close}
+            />
           )}
 
           <section aria-labelledby="messages" className="window">

@@ -1,8 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../src/App'
 import { FIRST_PRIZE_DAY, findPrizes, weaponGlow, weaponLevel, weaponStats, type Win } from '../src/game/enchant'
+import { ENCHANT_MS } from '../src/components/EnchantWindow'
 import { loadPrizes } from '../src/game/prizes'
 import { DAY_MS } from '../src/game/puzzle'
 import { recordScore } from '../src/game/scores'
@@ -62,10 +63,19 @@ test('the player uses a scroll, and the result stays after a reload', async () =
   render(<App />)
   await user.click(screen.getByRole('button', { name: 'Enchant' }))
   await user.click(await screen.findByRole('button', { name: new RegExp(`Blessed Scroll.*počet ${earned}$`) }))
-  expect((screen.getByRole('button', { name: 'OK' }) as HTMLButtonElement).disabled).toBe(true)
+  const start = () => screen.getByRole('button', { name: 'Start' }) as HTMLButtonElement
+  expect(start().disabled).toBe(true)
   await user.click(screen.getByRole('button', { name: 'Arcana Mace' }))
-  await user.click(screen.getByRole('button', { name: 'OK' }))
-  expect(screen.getByText('Your Arcana Mace has been successfully enchanted.')).toBeTruthy()
+  await user.click(start())
+  // The scroll stays if the window closes before the end.
+  await user.click(screen.getByRole('button', { name: 'Close' }))
+  expect(loadUsedScrolls()).toBe(0)
+
+  await user.click(screen.getByRole('button', { name: /Blessed Scroll/ }))
+  await user.click(screen.getByRole('button', { name: 'Vložiť zbraň' }))
+  await user.click(start())
+  const text = 'Your Arcana Mace has been successfully enchanted.'
+  await waitFor(() => expect(screen.getAllByText(text)).toHaveLength(2), { timeout: ENCHANT_MS + 1000 })
   expect(loadUsedScrolls()).toBe(1)
 
   cleanup()
