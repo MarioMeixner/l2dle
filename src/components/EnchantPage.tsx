@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { enchantChance, SCROLL_CHANCE, weaponLevel, weaponStats, type Prize } from '../game/enchant'
+import { ENCHANT_CHANCE, enchantChance, weaponLevel, weaponStats, type Prize } from '../game/enchant'
 import { MODES } from '../game/modes'
 import { loadPrizes } from '../game/prizes'
 import { DAY_MS } from '../game/puzzle'
@@ -58,7 +58,7 @@ export function EnchantPage({ username, scene, onBack }: Props) {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
   }, [messages])
 
-  const earned = prizes?.filter(({ scroll }) => scroll).length ?? 0
+  const earned = prizes?.length ?? 0
   const scrolls = Math.max(0, earned - used)
   const level = weaponLevel(username, used)
   const { pAtk, mAtk } = weaponStats(level)
@@ -192,17 +192,17 @@ export function EnchantPage({ username, scene, onBack }: Props) {
               Odmeny
             </h2>
             <p className="px-1 py-2">
-              Za každú hádanku, v ktorej si na konci dňa (polnoc UTC) prvý, máš {percent(SCROLL_CHANCE)} šancu na
-              scroll. Do +3 je enchant istý. Pri neúspechu zbraň zostane, ale klesne na +0.
+              Za každú hádanku, v ktorej si na konci dňa (polnoc UTC) prvý, dostaneš scroll. Do +3 je
+              enchant istý, potom má šancu {percent(ENCHANT_CHANCE)}. Pri neúspechu zbraň zostane, ale klesne na +0.
             </p>
             {prizes && prizes.length > 0 && (
               <ul className="well max-h-40 overflow-y-auto">
-                {[...prizes].reverse().map(({ mode, day, scroll }) => (
+                {[...prizes].reverse().map(({ mode, day }) => (
                   <li key={`${day}:${mode}`} className="flex justify-between gap-3 px-2 py-1">
                     <span>
                       {dayText(day)} – {MODES.find(({ id }) => id === mode)?.label}
                     </span>
-                    <span className={scroll ? 'text-gold' : 'text-label'}>{scroll ? 'BEWS' : 'Bez scrollu'}</span>
+                    <span className="text-gold">BEWS</span>
                   </li>
                 ))}
               </ul>

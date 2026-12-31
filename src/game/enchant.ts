@@ -4,8 +4,8 @@ import { addWin, isSamePlayer, sortScores, type Score, type ScoreMode } from './
 /** The first day with a prize. The wins before it do not count. */
 export const FIRST_PRIZE_DAY = Date.UTC(2026, 11, 31) / DAY_MS
 
-/** The chance of the player in first place to get a scroll. */
-export const SCROLL_CHANCE = 0.75
+/** The chance of a successful enchant above the safe level. */
+export const ENCHANT_CHANCE = 0.75
 
 /** Up to this level, an enchant never fails. */
 export const SAFE_LEVEL = 3
@@ -19,25 +19,20 @@ export interface Win {
   at: number
 }
 
-/** A puzzle in which the player was first at the end of the day. */
+/** One scroll, for a puzzle in which the player was first at the end of the day. */
 export interface Prize {
   mode: ScoreMode
   day: number
-  /** False: the player was first, but had no luck. */
-  scroll: boolean
 }
 
 /*
- * All random numbers come from the name, so there is no server state. A player who deletes the
- * storage or uses a different browser gets the same prizes and the same enchant results again.
+ * The random numbers come from the name, so there is no server state. A player who deletes the
+ * storage or uses a different browser gets the same enchant results again.
  */
 const roll = (...parts: (string | number)[]): number => seededRandom(parts.join(':').toLowerCase())()
 
-/** The chance for the next level. These are the rates of a magic weapon in Interlude. */
-export function enchantChance(level: number): number {
-  if (level < SAFE_LEVEL) return 1
-  return level < 15 ? 0.4 : 0.2
-}
+/** The chance for the next level. */
+export const enchantChance = (level: number): number => (level < SAFE_LEVEL ? 1 : ENCHANT_CHANCE)
 
 /** The first places of the player on the days that are over. The order is the same as in the scoreboard. */
 export function findPrizes(wins: readonly Win[], name: string, today: number = utcDay()): Prize[] {
@@ -50,9 +45,7 @@ export function findPrizes(wins: readonly Win[], name: string, today: number = u
   }
   return [...boards.values()].flatMap((scores) => {
     const first = sortScores(scores)[0]!
-    if (!isSamePlayer(first.name, name)) return []
-    const day = utcDay(first.at)
-    return [{ mode: first.mode, day, scroll: roll('scroll', name, first.mode, day) < SCROLL_CHANCE }]
+    return isSamePlayer(first.name, name) ? [{ mode: first.mode, day: utcDay(first.at) }] : []
   })
 }
 

@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../src/App'
-import { enchantChance, FIRST_PRIZE_DAY, findPrizes, weaponGlow, weaponLevel, weaponStats, type Win } from '../src/game/enchant'
+import { FIRST_PRIZE_DAY, findPrizes, weaponGlow, weaponLevel, weaponStats, type Win } from '../src/game/enchant'
 import { loadPrizes } from '../src/game/prizes'
 import { DAY_MS } from '../src/game/puzzle'
 import { recordScore } from '../src/game/scores'
@@ -27,17 +27,10 @@ afterEach(() => {
 
 test('only the first player of a finished day gets a prize', () => {
   const wins = [win('B', 2, DAY, 9), win('a', 2, DAY, 3), win('C', 3), win('B', 1, DAY, 0, 'items'), win('A', 1, DAY + 1)]
-  expect(findPrizes(wins, 'A', DAY + 1)).toMatchObject([{ mode: 'classes', day: DAY }])
-  expect(findPrizes(wins, 'B', DAY + 1)).toMatchObject([{ mode: 'items', day: DAY }])
+  expect(findPrizes(wins, 'A', DAY + 1)).toEqual([{ mode: 'classes', day: DAY }])
+  expect(findPrizes(wins, 'B', DAY + 1)).toEqual([{ mode: 'items', day: DAY }])
   expect(findPrizes(wins, 'C', DAY + 1)).toEqual([])
   expect(findPrizes([win('A', 1, FIRST_PRIZE_DAY - 1)], 'A', DAY)).toEqual([])
-})
-
-test('about 75% of the first places give a scroll, always with the same result', () => {
-  const wins = Array.from({ length: 4000 }, (_, i) => win('A', 1, FIRST_PRIZE_DAY + i))
-  const prizes = findPrizes(wins, 'A', FIRST_PRIZE_DAY + 4000)
-  expect(prizes.filter(({ scroll }) => scroll).length / 4000).toBeCloseTo(0.75, 1)
-  expect(findPrizes(wins, 'a', FIRST_PRIZE_DAY + 4000)).toEqual(prizes)
 })
 
 test('an enchant is safe up to +3, and then succeeds at the rate or falls to +0', () => {
@@ -50,7 +43,7 @@ test('an enchant is safe up to +3, and then succeeds at the rate or falls to +0'
     tries++
     if (next === 4) successes++
   }
-  expect(Math.abs(successes / tries - enchantChance(3))).toBeLessThan(0.05)
+  expect(Math.abs(successes / tries - 0.75)).toBeLessThan(0.05)
 })
 
 test('stats and glow change with the level', () => {
@@ -63,8 +56,8 @@ test('stats and glow change with the level', () => {
 test('the player uses a scroll, and the result stays after a reload', async () => {
   saveUsername('mdfk')
   for (const mode of ['classes', 'items', 'music', 'skills'] as const) recordScore(mode, 'mdfk', 1, at(DAY))
-  const earned = (await loadPrizes('mdfk')).filter(({ scroll }) => scroll).length
-  expect(earned).toBeGreaterThan(0)
+  const earned = (await loadPrizes('mdfk')).length
+  expect(earned).toBe(4)
   const user = userEvent.setup()
   render(<App />)
   await user.click(screen.getByRole('button', { name: 'Enchant' }))
@@ -90,7 +83,7 @@ test('reads the shared wins of each finished day only one time', async () => {
   vi.stubGlobal('fetch', server)
   saveUsername('mdfk')
   const prizes = await loadPrizes('mdfk')
-  expect(prizes).toMatchObject([{ mode: 'music', day: DAY }])
+  expect(prizes).toEqual([{ mode: 'music', day: DAY }])
   expect(String(server.mock.calls[1]![0])).toContain('id=gt.1000')
   expect(await loadPrizes('mdfk')).toEqual(prizes)
   expect(server).toHaveBeenCalledTimes(2)
