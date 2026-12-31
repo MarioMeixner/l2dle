@@ -45,7 +45,7 @@ Each player has an Arcana Mace. The "Enchant" button is on the server list and a
 
 - The player in first place of a mode at the end of the UTC day gets a blessed enchant weapon scroll (S grade). The first day with prizes is 2026-12-31.
 - The enchant is safe up to +3. Then the chance is 75%. After a failure, the weapon falls to +0. The values are in `src/game/enchant.ts`. If the player closes the window before the bar is full, the scroll stays.
-- The weapon has a blue aura from +4, particles from +7, and a red glow from +16.
+- The icon of the weapon has a blue glow from +4 and a red glow from +16.
 - The prizes come from the table `wins`, so no change of the database is necessary. Without Supabase, only the wins of this browser count.
 - The enchant results come from the username. The browser saves only the number of used scrolls. A different browser starts at +0 with all scrolls, and the same scrolls give the same results.
 

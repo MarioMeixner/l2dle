@@ -70,14 +70,12 @@ export interface Glow {
   color: 'blue' | 'red'
   /** From 0 to 1. */
   power: number
-  /** The particles start later than the aura. */
-  particles: boolean
 }
 
-/** As in the game: a blue aura from +4, particles from +7, and red from +16. */
+/** As in the game: a blue glow from +4, and red from +16. */
 export function weaponGlow(level: number): Glow | null {
   if (level < 4) return null
   return level < 16
-    ? { color: 'blue', power: 0.3 + (0.7 * (level - 4)) / 11, particles: level >= 7 }
-    : { color: 'red', power: Math.min(1, 0.8 + (level - 16) * 0.05), particles: true }
+    ? { color: 'blue', power: 0.3 + (0.7 * (level - 4)) / 11 }
+    : { color: 'red', power: Math.min(1, 0.8 + (level - 16) * 0.05) }
 }

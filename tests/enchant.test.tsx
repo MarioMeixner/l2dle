@@ -51,7 +51,6 @@ test('stats and glow change with the level', () => {
   expect(weaponStats(0)).toEqual({ pAtk: 225, mAtk: 175 })
   expect(weaponStats(4)).toEqual({ pAtk: 250, mAtk: 195 })
   expect([3, 4, 7, 15, 16].map((level) => weaponGlow(level)?.color)).toEqual([undefined, 'blue', 'blue', 'blue', 'red'])
-  expect([4, 6, 7].map((level) => weaponGlow(level)?.particles)).toEqual([false, false, true])
 })
 
 test('the player uses a scroll, and the result stays after a reload', async () => {

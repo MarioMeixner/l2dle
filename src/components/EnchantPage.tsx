@@ -1,13 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ENCHANT_CHANCE, enchantChance, weaponLevel, weaponStats, type Prize } from '../game/enchant'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { ENCHANT_CHANCE, enchantChance, weaponGlow, weaponLevel, weaponStats, type Prize } from '../game/enchant'
 import { MODES } from '../game/modes'
 import { loadPrizes } from '../game/prizes'
 import { DAY_MS } from '../game/puzzle'
 import { loadUsedScrolls, saveUsedScrolls } from '../game/storage'
-import { ArcanaMace } from './ArcanaMace'
 import { EnchantWindow } from './EnchantWindow'
-import { SmartImage } from './SmartImage'
-import { WeaponView } from './WeaponView'
 
 const SCROLL_NAME = 'Blessed Scroll: Enchant Weapon (Grade S)'
 const percent = (chance: number) => `${Math.round(chance * 100)} %`
@@ -65,6 +62,7 @@ export function EnchantPage({ username, scene, onBack }: Props) {
   const scrolls = Math.max(0, earned - used)
   const level = weaponLevel(username, used)
   const { pAtk, mAtk } = weaponStats(level)
+  const glow = weaponGlow(level)
 
   function close() {
     setOpen(false)
@@ -111,18 +109,50 @@ export function EnchantPage({ username, scene, onBack }: Props) {
         </button>
       </p>
       <main className="grid items-start gap-4 sm:grid-cols-2">
-        <section aria-labelledby="weapon" className="window">
-          <h1 id="weapon" className="window-title">
-            {weaponName(level)}
-          </h1>
-          <WeaponView level={level} flash={flash} />
-          <dl className="well grid grid-cols-2 gap-x-4 px-3 py-1.5">
-            <Fact label="P. Atk." value={pAtk} />
-            <Fact label="M. Atk." value={mAtk} />
-            <Fact label="Grade" value="S" />
-            <Fact label={`Šanca na +${level + 1}`} value={percent(enchantChance(level))} />
-          </dl>
-        </section>
+        {/* On a phone, the prizes are below the inventory and the messages. */}
+        <div className="contents gap-4 sm:grid">
+          <section aria-labelledby="weapon" className="window">
+            <h1 id="weapon" className="window-title">
+              {weaponName(level)}
+            </h1>
+            <div
+              className="weapon-icon"
+              data-glow={glow?.color}
+              style={glow ? ({ '--power': glow.power } as CSSProperties) : undefined}
+            >
+              <WeaponIcon />
+              {flash > 0 && <span key={flash} className="weapon-flash" />}
+            </div>
+            <dl className="well grid grid-cols-2 gap-x-4 px-3 py-1.5">
+              <Fact label="P. Atk." value={pAtk} />
+              <Fact label="M. Atk." value={mAtk} />
+              <Fact label="Grade" value="S" />
+              <Fact label={`Šanca na +${level + 1}`} value={percent(enchantChance(level))} />
+            </dl>
+          </section>
+
+          <section aria-labelledby="prizes" className="window order-last">
+            <h2 id="prizes" className="window-title">
+              Odmeny
+            </h2>
+            <p className="px-1 py-2">
+              Za každú hádanku, v ktorej si na konci dňa (polnoc UTC) prvý, dostaneš scroll. Do +3 je
+              enchant istý, potom má šancu {percent(ENCHANT_CHANCE)}. Pri neúspechu zbraň zostane, ale klesne na +0.
+            </p>
+            {prizes && prizes.length > 0 && (
+              <ul className="well max-h-40 overflow-y-auto">
+                {[...prizes].reverse().map(({ mode, day }) => (
+                  <li key={`${day}:${mode}`} className="flex justify-between gap-3 px-2 py-1">
+                    <span>
+                      {dayText(day)} – {MODES.find(({ id }) => id === mode)?.label}
+                    </span>
+                    <span className="text-gold">BEWS</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
 
         <div className="grid gap-4">
           <section aria-labelledby="inventory" className="window">
@@ -196,28 +226,6 @@ export function EnchantPage({ username, scene, onBack }: Props) {
               ))}
             </div>
           </section>
-
-          <section aria-labelledby="prizes" className="window">
-            <h2 id="prizes" className="window-title">
-              Odmeny
-            </h2>
-            <p className="px-1 py-2">
-              Za každú hádanku, v ktorej si na konci dňa (polnoc UTC) prvý, dostaneš scroll. Do +3 je
-              enchant istý, potom má šancu {percent(ENCHANT_CHANCE)}. Pri neúspechu zbraň zostane, ale klesne na +0.
-            </p>
-            {prizes && prizes.length > 0 && (
-              <ul className="well max-h-40 overflow-y-auto">
-                {[...prizes].reverse().map(({ mode, day }) => (
-                  <li key={`${day}:${mode}`} className="flex justify-between gap-3 px-2 py-1">
-                    <span>
-                      {dayText(day)} – {MODES.find(({ id }) => id === mode)?.label}
-                    </span>
-                    <span className="text-gold">BEWS</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
         </div>
       </main>
     </div>
@@ -233,13 +241,6 @@ const Fact = ({ label, value }: { label: string; value: ReactNode }) => (
 
 const icon = (file: string) => `${import.meta.env.BASE_URL}images/items/${file}.png`
 
-const WeaponIcon = () => (
-  <SmartImage
-    src={icon('weapon_arcana_mace_i00')}
-    alt="Arcana Mace"
-    className="h-full w-full"
-    placeholder={<ArcanaMace className="h-full w-full rotate-45" viewBox="60 20 180 530" />}
-  />
-)
+const WeaponIcon = () => <img src={icon('weapon_arcana_mace_i00')} alt="Arcana Mace" className="block h-full w-full" />
 
 const ScrollIcon = () => <img src={icon('etc_blessed_scrl_of_ench_wp_s_i05')} alt="" className="block h-full w-full" />
