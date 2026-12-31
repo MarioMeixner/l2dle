@@ -154,7 +154,8 @@ export const saveStats = (source: Source, stats: Stats): void =>
   write(playerKey(`${source.storageKey}:stats`), stats)
 
 const USED_SCROLLS_KEY = 'l2dle:used-scrolls'
-const PRIZES_KEY = 'l2dle:prizes'
+// The old key `l2dle:prizes` does not have the prizes from before 2026-12-31.
+const PRIZES_KEY = 'l2dle:all-prizes'
 
 /** The number of scrolls that the player used. It also gives the level of the weapon. */
 export function loadUsedScrolls(): number {

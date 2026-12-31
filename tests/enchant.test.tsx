@@ -2,14 +2,14 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../src/App'
-import { FIRST_PRIZE_DAY, findPrizes, weaponGlow, weaponLevel, weaponStats, type Win } from '../src/game/enchant'
+import { findPrizes, START_SCROLLS, weaponGlow, weaponLevel, weaponStats, type Win } from '../src/game/enchant'
 import { ENCHANT_MS } from '../src/components/EnchantWindow'
 import { loadPrizes } from '../src/game/prizes'
 import { DAY_MS } from '../src/game/puzzle'
 import { recordScore } from '../src/game/scores'
 import { loadUsedScrolls, saveUsername } from '../src/game/storage'
 
-const DAY = FIRST_PRIZE_DAY + 5
+const DAY = Date.UTC(2027, 0, 5) / DAY_MS
 const at = (day: number, minute = 0) => day * DAY_MS + minute * 60_000
 const win = (name: string, guesses: number, day = DAY, minute = 0, mode: Win['mode'] = 'classes'): Win => ({
   mode, name, guesses, at: at(day, minute),
@@ -31,7 +31,7 @@ test('only the first player of a finished day gets a prize', () => {
   expect(findPrizes(wins, 'A', DAY + 1)).toEqual([{ mode: 'classes', day: DAY }])
   expect(findPrizes(wins, 'B', DAY + 1)).toEqual([{ mode: 'items', day: DAY }])
   expect(findPrizes(wins, 'C', DAY + 1)).toEqual([])
-  expect(findPrizes([win('A', 1, FIRST_PRIZE_DAY - 1)], 'A', DAY)).toEqual([])
+  expect(findPrizes([win('A', 1, DAY - 30), win('A', 1, DAY - 20)], 'A', DAY)).toHaveLength(2)
 })
 
 test('an enchant is safe up to +3, and then succeeds at the rate or falls to +0', () => {
@@ -56,8 +56,7 @@ test('stats and glow change with the level', () => {
 test('the player uses a scroll, and the result stays after a reload', async () => {
   saveUsername('mdfk')
   for (const mode of ['classes', 'items', 'music', 'skills'] as const) recordScore(mode, 'mdfk', 1, at(DAY))
-  const earned = (await loadPrizes('mdfk')).length
-  expect(earned).toBe(4)
+  const earned = START_SCROLLS + 4
   const user = userEvent.setup()
   render(<App />)
   await user.click(screen.getByRole('button', { name: 'Enchant' }))
@@ -81,6 +80,13 @@ test('the player uses a scroll, and the result stays after a reload', async () =
   render(<App />)
   await user.click(screen.getByRole('button', { name: 'Enchant' }))
   expect(screen.getByRole('heading', { name: '+1 Arcana Mace' })).toBeTruthy()
+})
+
+test('a new player has the scrolls from the start', async () => {
+  saveUsername('novy')
+  render(<App />)
+  await userEvent.click(screen.getByRole('button', { name: 'Enchant' }))
+  expect(await screen.findByRole('button', { name: /Blessed Scroll.*počet 3$/ })).toBeTruthy()
 })
 
 test('reads the shared wins of each finished day only one time', async () => {

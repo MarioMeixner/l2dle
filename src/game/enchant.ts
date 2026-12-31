@@ -1,8 +1,8 @@
-import { DAY_MS, seededRandom, utcDay } from './puzzle'
+import { seededRandom, utcDay } from './puzzle'
 import { addWin, isSamePlayer, sortScores, type Score, type ScoreMode } from './scores'
 
-/** The first day with a prize. The wins before it do not count. */
-export const FIRST_PRIZE_DAY = Date.UTC(2026, 11, 31) / DAY_MS
+/** Each player starts with this number of scrolls. */
+export const START_SCROLLS = 3
 
 /** The chance of a successful enchant above the safe level. */
 export const ENCHANT_CHANCE = 0.75
@@ -39,7 +39,7 @@ export function findPrizes(wins: readonly Win[], name: string, today: number = u
   const boards = new Map<string, Score[]>()
   for (const win of [...wins].sort((a, b) => a.at - b.at)) {
     const day = utcDay(win.at)
-    if (day < FIRST_PRIZE_DAY || day >= today) continue
+    if (day >= today) continue
     const key = `${day}:${win.mode}`
     boards.set(key, addWin(boards.get(key) ?? [], win.mode, win.name, win.guesses, win.at))
   }

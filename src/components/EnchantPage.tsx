@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { ENCHANT_CHANCE, enchantChance, weaponGlow, weaponLevel, weaponStats, type Prize } from '../game/enchant'
+import { ENCHANT_CHANCE, enchantChance, START_SCROLLS, weaponGlow, weaponLevel, weaponStats, type Prize } from '../game/enchant'
 import { MODES } from '../game/modes'
 import { loadPrizes } from '../game/prizes'
 import { DAY_MS } from '../game/puzzle'
@@ -58,7 +58,7 @@ export function EnchantPage({ username, scene, onBack }: Props) {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
   }, [messages])
 
-  const earned = prizes?.length ?? 0
+  const earned = START_SCROLLS + (prizes?.length ?? 0)
   const scrolls = Math.max(0, earned - used)
   const level = weaponLevel(username, used)
   const { pAtk, mAtk } = weaponStats(level)
@@ -136,7 +136,7 @@ export function EnchantPage({ username, scene, onBack }: Props) {
               Odmeny
             </h2>
             <p className="px-1 py-2">
-              Za každú hádanku, v ktorej si na konci dňa (polnoc UTC) prvý, dostaneš scroll. Do +3 je
+              Na začiatok máš {START_SCROLLS} scrolly. Za každú hádanku, v ktorej si na konci dňa (polnoc UTC) prvý, dostaneš ďalší. Do +3 je
               enchant istý, potom má šancu {percent(ENCHANT_CHANCE)}. Pri neúspechu zbraň zostane, ale klesne na +0.
             </p>
             {prizes && prizes.length > 0 && (
