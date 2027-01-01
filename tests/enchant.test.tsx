@@ -87,7 +87,7 @@ test('a new player has the scrolls from the start', async () => {
   saveUsername('novy')
   render(<App />)
   await userEvent.click(screen.getByRole('button', { name: 'Enchant' }))
-  expect(await screen.findByRole('button', { name: /Blessed Scroll.*počet 3$/ })).toBeTruthy()
+  expect(await screen.findByRole('button', { name: /Blessed Scroll.*počet 23$/ })).toBeTruthy()
 })
 
 test('the list of the maces has the highest enchant first', () => {

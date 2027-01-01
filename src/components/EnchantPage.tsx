@@ -168,7 +168,7 @@ export function EnchantPage({ username, scene, onBack }: Props) {
               Odmeny
             </h2>
             <p className="px-1 py-2">
-              Na začiatok máš {START_SCROLLS} scrolly. Za každú hádanku, v ktorej si na konci dňa (polnoc UTC) prvý, dostaneš ďalší. Do +3 je
+              Každý hráč dostal {START_SCROLLS} scrollov. Za každú hádanku, v ktorej si na konci dňa (polnoc UTC) prvý, dostaneš ďalší. Do +3 je
               enchant istý, potom má šancu {percent(ENCHANT_CHANCE)}. Pri neúspechu zbraň zostane, ale klesne na +0.
             </p>
             {prizes && prizes.length > 0 && (

@@ -1,8 +1,8 @@
 import { seededRandom, utcDay } from './puzzle'
 import { addWin, isSamePlayer, sortScores, type Score, type ScoreMode } from './scores'
 
-/** Each player starts with this number of scrolls. */
-export const START_SCROLLS = 3
+/** Each player gets this number of scrolls without a win. An increase also gives the difference to the old players. */
+export const START_SCROLLS = 23
 
 /** The chance of a successful enchant above the safe level. */
 export const ENCHANT_CHANCE = 0.75
